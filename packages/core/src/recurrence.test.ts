@@ -12,7 +12,11 @@ describe('recurrence', () => {
 
   it('advances from due date for normal rules', () => {
     const due = new Date(2026, 11, 14, 8, 0);
-    const t = makeTask({ title: 'Stand-up', dueAt: due.toISOString(), recurrenceRule: 'FREQ=DAILY' });
+    const t = makeTask({
+      title: 'Stand-up',
+      dueAt: due.toISOString(),
+      recurrenceRule: 'FREQ=DAILY',
+    });
     const next = nextRecurringInstance(t, new Date(2026, 11, 14, 9))!;
     expect(new Date(next.dueAt!).getDate()).toBe(15);
     expect(next.status).toBe('todo');

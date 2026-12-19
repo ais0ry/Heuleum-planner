@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { AutopilotLevel, MotionLevel, MulModelSize, Settings as SettingsT, ThemeMode } from '@heuleum/core';
+import type {
+  AutopilotLevel,
+  MotionLevel,
+  MulModelSize,
+  Settings as SettingsT,
+  ThemeMode,
+} from '@heuleum/core';
 import { LANGUAGES, i18next, useTranslation, type Lang } from '@heuleum/i18n';
 import { Button, GlassDialog, Kbd, LogoMark, Segmented, Switch, cx, toast } from '@heuleum/ui';
 import { Download, FileUp, KeyRound, LogOut } from 'lucide-react';
@@ -10,7 +16,15 @@ import { getServices } from '../state/services';
 import { isTauri, keyLabel, platform } from '../platform';
 import { ModelCard } from '../components/MulPanel';
 import * as sync from '../lib/sync';
-import { commitImport, previewCount, previewFile, previewGoogleTasks, previewReminders, remindersBridgeAvailable, type ImportPreview } from '../lib/importers';
+import {
+  commitImport,
+  previewCount,
+  previewFile,
+  previewGoogleTasks,
+  previewReminders,
+  remindersBridgeAvailable,
+  type ImportPreview,
+} from '../lib/importers';
 
 const VERSION = '0.1.0';
 const ACCENTS = ['#FF0257', '#3ED6A8', '#7C6CFF', '#FF8A3D', '#2FA8FF'];
@@ -48,7 +62,10 @@ export function Settings() {
             label="theme"
             value={s.theme}
             onChange={(v) => set({ theme: v })}
-            options={(['system', 'light', 'dark', 'custom'] as const).map((v) => ({ value: v, label: t(`settings.themes.${v}`) }))}
+            options={(['system', 'light', 'dark', 'custom'] as const).map((v) => ({
+              value: v,
+              label: t(`settings.themes.${v}`),
+            }))}
           />
         </Row>
         <Row label={t('settings.accent')}>
@@ -59,11 +76,20 @@ export function Settings() {
                 aria-label={c}
                 aria-pressed={s.accent === c}
                 onClick={() => set({ accent: c })}
-                className={cx('h-7 w-7 rounded-full transition-transform', s.accent === c && 'scale-110 ring-2 ring-offset-2 ring-offset-transparent')}
+                className={cx(
+                  'h-7 w-7 rounded-full transition-transform',
+                  s.accent === c && 'scale-110 ring-2 ring-offset-2 ring-offset-transparent',
+                )}
                 style={{ background: c, ['--tw-ring-color' as string]: c }}
               />
             ))}
-            <input type="color" aria-label={t('settings.accentCustom')} value={s.accent} onChange={(e) => set({ accent: e.target.value })} className="h-7 w-7 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0" />
+            <input
+              type="color"
+              aria-label={t('settings.accentCustom')}
+              value={s.accent}
+              onChange={(e) => set({ accent: e.target.value })}
+              className="h-7 w-7 cursor-pointer appearance-none overflow-hidden rounded-full border-0 bg-transparent p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+            />
           </div>
         </Row>
         {s.theme === 'custom' && (
@@ -77,7 +103,15 @@ export function Settings() {
           </Row>
         )}
         <Row label={t('settings.glass')}>
-          <input type="range" min={0.3} max={1} step={0.05} value={s.glassIntensity} onChange={(e) => set({ glassIntensity: Number(e.target.value) })} className="heu-range w-44" />
+          <input
+            type="range"
+            min={0.3}
+            max={1}
+            step={0.05}
+            value={s.glassIntensity}
+            onChange={(e) => set({ glassIntensity: Number(e.target.value) })}
+            className="heu-range w-44"
+          />
         </Row>
         <Row label={t('settings.motion')}>
           <Segmented<MotionLevel>
@@ -90,15 +124,37 @@ export function Settings() {
             ]}
           />
         </Row>
-        <Toggle label={t('settings.flow')} hint={t('settings.flowHint')} value={s.flowBackground} onChange={(v) => set({ flowBackground: v })} />
-        <Toggle label={t('settings.reduceTransparency')} value={s.reduceTransparency} onChange={(v) => set({ reduceTransparency: v })} />
-        <Toggle label={t('settings.sounds')} value={s.sounds} onChange={(v) => set({ sounds: v })} />
+        <Toggle
+          label={t('settings.flow')}
+          hint={t('settings.flowHint')}
+          value={s.flowBackground}
+          onChange={(v) => set({ flowBackground: v })}
+        />
+        <Toggle
+          label={t('settings.reduceTransparency')}
+          value={s.reduceTransparency}
+          onChange={(v) => set({ reduceTransparency: v })}
+        />
+        <Toggle
+          label={t('settings.sounds')}
+          value={s.sounds}
+          onChange={(v) => set({ sounds: v })}
+        />
       </Section>
 
       <Section title={t('settings.planning')}>
-        <Toggle label={t('settings.timeBlocking')} hint={t('settings.timeBlockingHint')} value={s.timeBlocking} onChange={(v) => set({ timeBlocking: v })} />
+        <Toggle
+          label={t('settings.timeBlocking')}
+          hint={t('settings.timeBlockingHint')}
+          value={s.timeBlocking}
+          onChange={(v) => set({ timeBlocking: v })}
+        />
         <Row label={t('settings.workday')}>
-          <TimeRange start={s.workdayStart} end={s.workdayEnd} onChange={(a, b) => set({ workdayStart: a, workdayEnd: b })} />
+          <TimeRange
+            start={s.workdayStart}
+            end={s.workdayEnd}
+            onChange={(a, b) => set({ workdayStart: a, workdayEnd: b })}
+          />
         </Row>
         <Row label={t('settings.energy')}>
           <TimeRange
@@ -108,10 +164,24 @@ export function Settings() {
           />
         </Row>
         <Row label={t('settings.buffer')}>
-          <NumberInput value={s.bufferMinutes} min={0} max={60} step={5} onChange={(v) => set({ bufferMinutes: v })} suffix="min" />
+          <NumberInput
+            value={s.bufferMinutes}
+            min={0}
+            max={60}
+            step={5}
+            onChange={(v) => set({ bufferMinutes: v })}
+            suffix="min"
+          />
         </Row>
         <Row label={t('settings.defaultEstimate')}>
-          <NumberInput value={s.defaultEstimateMinutes} min={5} max={240} step={5} onChange={(v) => set({ defaultEstimateMinutes: v })} suffix="min" />
+          <NumberInput
+            value={s.defaultEstimateMinutes}
+            min={5}
+            max={240}
+            step={5}
+            onChange={(v) => set({ defaultEstimateMinutes: v })}
+            suffix="min"
+          />
         </Row>
       </Section>
 
@@ -154,10 +224,16 @@ export function Settings() {
           <TimeInput value={s.eveningRitualTime} onChange={(v) => set({ eveningRitualTime: v })} />
         </Row>
         <Row label={t('settings.weeklyDay')}>
-          <select value={s.weeklyReviewDay} onChange={(e) => set({ weeklyReviewDay: Number(e.target.value) })} className="h-9 rounded-pill bg-hover px-3 text-[14px] outline-none">
+          <select
+            value={s.weeklyReviewDay}
+            onChange={(e) => set({ weeklyReviewDay: Number(e.target.value) })}
+            className="h-9 rounded-pill bg-hover px-3 text-[14px] outline-none"
+          >
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <option key={d} value={d}>
-                {new Intl.DateTimeFormat(i18next.language, { weekday: 'long' }).format(new Date(2024, 0, 7 + d))}
+                {new Intl.DateTimeFormat(i18next.language, { weekday: 'long' }).format(
+                  new Date(2024, 0, 7 + d),
+                )}
               </option>
             ))}
           </select>
@@ -165,9 +241,18 @@ export function Settings() {
       </Section>
 
       <Section title={t('settings.notifications')}>
-        <Toggle label={t('settings.nudges')} hint={t('settings.nudgesHint')} value={s.nudges} onChange={(v) => set({ nudges: v })} />
+        <Toggle
+          label={t('settings.nudges')}
+          hint={t('settings.nudgesHint')}
+          value={s.nudges}
+          onChange={(v) => set({ nudges: v })}
+        />
         <Row label={t('settings.quietHours')}>
-          <TimeRange start={s.quietHoursStart} end={s.quietHoursEnd} onChange={(a, b) => set({ quietHoursStart: a, quietHoursEnd: b })} />
+          <TimeRange
+            start={s.quietHoursStart}
+            end={s.quietHoursEnd}
+            onChange={(a, b) => set({ quietHoursStart: a, quietHoursEnd: b })}
+          />
         </Row>
       </Section>
 
@@ -203,15 +288,28 @@ export function Settings() {
 
       <Section title={t('settings.focusSection')}>
         {!platform.canBlock && <p className="text-[13px] text-fg-3">{t('focus.blockWebNote')}</p>}
-        <ListInput label={t('settings.blockedSites')} value={s.blockedSites} onChange={(v) => set({ blockedSites: v })} />
-        <ListInput label={t('settings.blockedApps')} value={s.blockedApps} onChange={(v) => set({ blockedApps: v })} />
+        <ListInput
+          label={t('settings.blockedSites')}
+          value={s.blockedSites}
+          onChange={(v) => set({ blockedSites: v })}
+        />
+        <ListInput
+          label={t('settings.blockedApps')}
+          value={s.blockedApps}
+          onChange={(v) => set({ blockedApps: v })}
+        />
       </Section>
 
       <AccountSection />
       <ImportSection />
 
       <Section title={t('settings.data')}>
-        <Button variant="soft" icon={<Download size={16} />} className="self-start" onClick={() => void exportJson()}>
+        <Button
+          variant="soft"
+          icon={<Download size={16} />}
+          className="self-start"
+          onClick={() => void exportJson()}
+        >
           {t('settings.export')}
         </Button>
       </Section>
@@ -252,7 +350,11 @@ function AccountSection() {
     return sync.onAuthChange(setSession);
   }, []);
   useEffect(() => {
-    if (session && status === 'off') void sync.remoteEnvelope().then((e) => setHasEnvelope(Boolean(e))).catch(() => setHasEnvelope(null));
+    if (session && status === 'off')
+      void sync
+        .remoteEnvelope()
+        .then((e) => setHasEnvelope(Boolean(e)))
+        .catch(() => setHasEnvelope(null));
   }, [session, status]);
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -288,11 +390,33 @@ function AccountSection() {
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('settings.email')} className="h-10 flex-1 rounded-pill bg-hover px-4 outline-none" />
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('settings.password')} className="h-10 w-40 rounded-pill bg-hover px-4 outline-none" />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('settings.email')}
+              className="h-10 flex-1 rounded-pill bg-hover px-4 outline-none"
+            />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t('settings.password')}
+              className="h-10 w-40 rounded-pill bg-hover px-4 outline-none"
+            />
           </div>
           <div className="flex gap-2">
-            <Button disabled={busy || !email} variant="primary" onClick={() => void run(() => (password ? sync.signInWithPassword(email, password) : sync.signInWithMagicLink(email).then(() => toast({ message: '✓' }))))}>
+            <Button
+              disabled={busy || !email}
+              variant="primary"
+              onClick={() =>
+                void run(() =>
+                  password
+                    ? sync.signInWithPassword(email, password)
+                    : sync.signInWithMagicLink(email).then(() => toast({ message: '✓' })),
+                )
+              }
+            >
               {password ? t('settings.signIn') : t('settings.sendLink')}
             </Button>
           </div>
@@ -300,7 +424,12 @@ function AccountSection() {
       ) : (
         <>
           <Row label={session.user.email ?? ''} hint={t(`settings.syncStatus.${status}`)}>
-            <Button variant="ghost" size="sm" icon={<LogOut size={14} />} onClick={() => void run(sync.signOut)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<LogOut size={14} />}
+              onClick={() => void run(sync.signOut)}
+            >
               {t('settings.signOut')}
             </Button>
           </Row>
@@ -311,20 +440,40 @@ function AccountSection() {
               </p>
               <p className="text-[12px] text-fg-3">{t('settings.passphraseHint')}</p>
               {hasEnvelope && useRecovery ? (
-                <input value={recovery} onChange={(e) => setRecovery(e.target.value)} placeholder="XXXX-XXXX-…" className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 font-mono text-[13px] outline-none" />
+                <input
+                  value={recovery}
+                  onChange={(e) => setRecovery(e.target.value)}
+                  placeholder="XXXX-XXXX-…"
+                  className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 font-mono text-[13px] outline-none"
+                />
               ) : null}
-              <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder={t('settings.passphrase')} className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 outline-none" />
+              <input
+                type="password"
+                value={pass}
+                onChange={(e) => setPass(e.target.value)}
+                placeholder={t('settings.passphrase')}
+                className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 outline-none"
+              />
               {(!hasEnvelope || useRecovery) && (
-                <input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} placeholder={t('settings.passphraseRepeat')} className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 outline-none" />
+                <input
+                  type="password"
+                  value={pass2}
+                  onChange={(e) => setPass2(e.target.value)}
+                  placeholder={t('settings.passphraseRepeat')}
+                  className="h-10 rounded-pill bg-[var(--heu-glass-strong)] px-4 outline-none"
+                />
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
-                  disabled={busy || pass.length < 8 || ((!hasEnvelope || useRecovery) && pass !== pass2)}
+                  disabled={
+                    busy || pass.length < 8 || ((!hasEnvelope || useRecovery) && pass !== pass2)
+                  }
                   onClick={() =>
                     void run(async () => {
                       if (!hasEnvelope) setShownKey(await sync.setupSync(pass));
-                      else if (useRecovery) await sync.unlockSync({ recoveryKey: recovery, newPassphrase: pass });
+                      else if (useRecovery)
+                        await sync.unlockSync({ recoveryKey: recovery, newPassphrase: pass });
                       else await sync.unlockSync({ passphrase: pass });
                       setPass('');
                       setPass2('');
@@ -342,22 +491,36 @@ function AccountSection() {
             </div>
           )}
           {status !== 'off' && (
-            <Button variant="soft" size="sm" className="self-start" onClick={() => void sync.syncNow()}>
+            <Button
+              variant="soft"
+              size="sm"
+              className="self-start"
+              onClick={() => void sync.syncNow()}
+            >
               {t('calendar.syncNow')}
             </Button>
           )}
         </>
       )}
-      <GlassDialog open={shownKey !== null} onOpenChange={() => {}} title={t('settings.recoveryTitle')} description={t('settings.recoveryBody')}>
+      <GlassDialog
+        open={shownKey !== null}
+        onOpenChange={() => {}}
+        title={t('settings.recoveryTitle')}
+        description={t('settings.recoveryBody')}
+      >
         <div className="flex flex-col gap-4">
-          <code className="select-all break-all rounded-[16px] bg-hover p-4 text-center font-mono text-[15px] tracking-wider">{shownKey}</code>
+          <code className="select-all break-all rounded-[16px] bg-hover p-4 text-center font-mono text-[15px] tracking-wider">
+            {shownKey}
+          </code>
           <div className="flex justify-end gap-2">
             <Button
               variant="soft"
               icon={<Download size={16} />}
               onClick={() => {
                 const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([`Heuleum recovery key\n\n${shownKey}\n`], { type: 'text/plain' }));
+                a.href = URL.createObjectURL(
+                  new Blob([`Heuleum recovery key\n\n${shownKey}\n`], { type: 'text/plain' }),
+                );
                 a.download = 'heuleum-recovery-key.txt';
                 a.click();
               }}
@@ -385,7 +548,8 @@ function ImportSection() {
     setPreview(p);
     setPicked(p.lists.map((l) => l.name));
   };
-  const fail = (e: unknown) => toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) });
+  const fail = (e: unknown) =>
+    toast({ tone: 'error', message: e instanceof Error ? e.message : String(e) });
 
   return (
     <Section title={t('settings.import')}>
@@ -419,13 +583,32 @@ function ImportSection() {
         open={preview !== null}
         onOpenChange={(o) => !o && setPreview(null)}
         title={t('settings.import')}
-        description={preview ? t('settings.importPreview', { count: previewCount(preview), lists: preview.lists.length }) : ''}
+        description={
+          preview
+            ? t('settings.importPreview', {
+                count: previewCount(preview),
+                lists: preview.lists.length,
+              })
+            : ''
+        }
       >
         <div className="flex max-h-[50vh] flex-col gap-1 overflow-auto">
           {preview?.lists.map((l) => (
-            <label key={l.name} className="flex items-center justify-between gap-3 rounded-pill px-3 py-2 hover:bg-hover">
+            <label
+              key={l.name}
+              className="flex items-center justify-between gap-3 rounded-pill px-3 py-2 hover:bg-hover"
+            >
               <span className="flex items-center gap-2">
-                <input type="checkbox" checked={picked.includes(l.name)} onChange={(e) => setPicked(e.target.checked ? [...picked, l.name] : picked.filter((n) => n !== l.name))} className="accent-[var(--heu-accent)]" />
+                <input
+                  type="checkbox"
+                  checked={picked.includes(l.name)}
+                  onChange={(e) =>
+                    setPicked(
+                      e.target.checked ? [...picked, l.name] : picked.filter((n) => n !== l.name),
+                    )
+                  }
+                  className="accent-[var(--heu-accent)]"
+                />
                 {l.name}
               </span>
               <span className="tabular text-[13px] text-fg-3">{l.items.length}</span>
@@ -476,7 +659,17 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <Row label={label} hint={hint}>
       <Switch checked={value} onChange={onChange} label={label} />
@@ -485,10 +678,25 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint?: string
 }
 
 function TimeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <input type="time" value={value} onChange={(e) => e.target.value && onChange(e.target.value)} className="h-9 rounded-pill bg-hover px-3 tabular text-[14px] outline-none" />;
+  return (
+    <input
+      type="time"
+      value={value}
+      onChange={(e) => e.target.value && onChange(e.target.value)}
+      className="h-9 rounded-pill bg-hover px-3 tabular text-[14px] outline-none"
+    />
+  );
 }
 
-function TimeRange({ start, end, onChange }: { start: string; end: string; onChange: (a: string, b: string) => void }) {
+function TimeRange({
+  start,
+  end,
+  onChange,
+}: {
+  start: string;
+  end: string;
+  onChange: (a: string, b: string) => void;
+}) {
   return (
     <div className="flex items-center gap-1.5">
       <TimeInput value={start} onChange={(v) => onChange(v, end)} />
@@ -498,7 +706,21 @@ function TimeRange({ start, end, onChange }: { start: string; end: string; onCha
   );
 }
 
-function NumberInput({ value, min, max, step, suffix, onChange }: { value: number; min: number; max: number; step: number; suffix?: string; onChange: (v: number) => void }) {
+function NumberInput({
+  value,
+  min,
+  max,
+  step,
+  suffix,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  suffix?: string;
+  onChange: (v: number) => void;
+}) {
   return (
     <label className="flex items-center gap-2 text-[13px] text-fg-3">
       <input
@@ -518,7 +740,15 @@ function NumberInput({ value, min, max, step, suffix, onChange }: { value: numbe
   );
 }
 
-function ListInput({ label, value, onChange }: { label: string; value: string[]; onChange: (v: string[]) => void }) {
+function ListInput({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
   const { t } = useTranslation();
   return (
     <label className="flex flex-col gap-1.5">
@@ -527,7 +757,14 @@ function ListInput({ label, value, onChange }: { label: string; value: string[];
         defaultValue={value.join('\n')}
         placeholder={t('settings.onePerLine')}
         rows={3}
-        onBlur={(e) => onChange(e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))}
+        onBlur={(e) =>
+          onChange(
+            e.target.value
+              .split('\n')
+              .map((x) => x.trim())
+              .filter(Boolean),
+          )
+        }
         className="resize-y rounded-[18px] bg-hover px-4 py-3 font-mono text-[13px] outline-none"
       />
     </label>
@@ -539,7 +776,10 @@ function HotkeyInput({ value, onChange }: { value: string; onChange: (v: string)
   const [recording, setRecording] = useState(false);
   return (
     <button
-      className={cx('h-9 min-w-36 rounded-pill px-4 text-[13px] font-medium', recording ? 'bg-accent-soft text-accent' : 'bg-hover')}
+      className={cx(
+        'h-9 min-w-36 rounded-pill px-4 text-[13px] font-medium',
+        recording ? 'bg-accent-soft text-accent' : 'bg-hover',
+      )}
       onClick={() => setRecording(true)}
       onBlur={() => setRecording(false)}
       onKeyDown={(e) => {
@@ -547,9 +787,18 @@ function HotkeyInput({ value, onChange }: { value: string; onChange: (v: string)
         e.preventDefault();
         if (e.key === 'Escape') return setRecording(false);
         if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-        const mods = [e.metaKey && 'CommandOrControl', e.ctrlKey && !e.metaKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
+        const mods = [
+          e.metaKey && 'CommandOrControl',
+          e.ctrlKey && !e.metaKey && 'Control',
+          e.altKey && 'Alt',
+          e.shiftKey && 'Shift',
+        ].filter(Boolean);
         if (!mods.length) return;
-        const key = e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : e.code;
+        const key = e.code.startsWith('Key')
+          ? e.code.slice(3)
+          : e.code.startsWith('Digit')
+            ? e.code.slice(5)
+            : e.code;
         onChange([...mods, key].join('+'));
         setRecording(false);
       }}

@@ -27,7 +27,9 @@ export function useThemeAttributes() {
     root.style.setProperty('--heu-glass-strength', String(s.glassIntensity));
     const osReduced = matchMedia('(prefers-reduced-transparency: reduce)').matches;
     root.dataset.transparency = s.reduceTransparency || osReduced ? 'reduced' : 'normal';
-    root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : s.motion;
+    root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'reduced'
+      : s.motion;
     root.lang = resolveLanguage(s.language);
     if (i18next.language !== root.lang) void i18next.changeLanguage(root.lang);
     localStorage.setItem('heuleum.boot', JSON.stringify({ theme: s.theme, accent: s.accent }));
@@ -97,7 +99,10 @@ export function useShellEffects() {
 
   // Desktop: sign-in links (heuleum://auth?code=…) and the focus app reminder.
   useEffect(() => {
-    const offLink = bus.on('deep-link', (url) => void completeAuthDeepLink(String(url)).catch(() => {}));
+    const offLink = bus.on(
+      'deep-link',
+      (url) => void completeAuthDeepLink(String(url)).catch(() => {}),
+    );
     const offApp = bus.on('focus-blocked-app', (p) => {
       const { task } = p as { task: string };
       toast({ tone: 'mul', message: i18next.t('focus.overlay', { task }) });
@@ -117,7 +122,9 @@ export function useShellEffects() {
   // Global capture hotkey (desktop): show the capture window.
   useEffect(() => {
     let off: (() => void) | null = null;
-    void platform.registerGlobalShortcut(hotkey, () => void platform.showWindow('capture')).then((u) => (off = u));
+    void platform
+      .registerGlobalShortcut(hotkey, () => void platform.showWindow('capture'))
+      .then((u) => (off = u));
     return () => off?.();
   }, [hotkey]);
 

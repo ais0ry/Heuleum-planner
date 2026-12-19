@@ -48,14 +48,20 @@ export class SqliteStorage implements Storage {
   }
 
   async get<T extends EntityType>(type: T, id: string) {
-    const rows = await this.db.select<{ data: string }[]>('SELECT data FROM records WHERE type=$1 AND id=$2', [type, id]);
+    const rows = await this.db.select<{ data: string }[]>(
+      'SELECT data FROM records WHERE type=$1 AND id=$2',
+      [type, id],
+    );
     return rows[0] ? (JSON.parse(rows[0].data) as EntityMap[T]) : undefined;
   }
 
   async list<T extends EntityType>(type: T, opts?: { includeDeleted?: boolean }) {
     const rows = opts?.includeDeleted
       ? await this.db.select<{ data: string }[]>('SELECT data FROM records WHERE type=$1', [type])
-      : await this.db.select<{ data: string }[]>('SELECT data FROM records WHERE type=$1 AND deleted=0', [type]);
+      : await this.db.select<{ data: string }[]>(
+          'SELECT data FROM records WHERE type=$1 AND deleted=0',
+          [type],
+        );
     return rows.map((r) => JSON.parse(r.data) as EntityMap[T]);
   }
 
@@ -79,10 +85,10 @@ export class SqliteStorage implements Storage {
 
   async purge(type: EntityType, ids: string[]) {
     if (!ids.length) return;
-    await this.db.execute(`DELETE FROM records WHERE type=$1 AND id IN (${ids.map((_, i) => `$${i + 2}`).join(',')})`, [
-      type,
-      ...ids,
-    ]);
+    await this.db.execute(
+      `DELETE FROM records WHERE type=$1 AND id IN (${ids.map((_, i) => `$${i + 2}`).join(',')})`,
+      [type, ...ids],
+    );
   }
 
   async getClocks(keys: string[]) {
@@ -113,15 +119,21 @@ export class SqliteStorage implements Storage {
   }
 
   async listOutbox(limit = 500) {
-    return this.db.select<OutboxItem[]>('SELECT key, type, id, hlc FROM outbox ORDER BY hlc LIMIT $1', [limit]);
+    return this.db.select<OutboxItem[]>(
+      'SELECT key, type, id, hlc FROM outbox ORDER BY hlc LIMIT $1',
+      [limit],
+    );
   }
 
   async ackOutbox(items: OutboxItem[]) {
-    for (const i of items) await this.db.execute('DELETE FROM outbox WHERE key=$1 AND hlc=$2', [i.key, i.hlc]);
+    for (const i of items)
+      await this.db.execute('DELETE FROM outbox WHERE key=$1 AND hlc=$2', [i.key, i.hlc]);
   }
 
   async getMeta<V>(key: string) {
-    const rows = await this.db.select<{ value: string }[]>('SELECT value FROM meta WHERE key=$1', [key]);
+    const rows = await this.db.select<{ value: string }[]>('SELECT value FROM meta WHERE key=$1', [
+      key,
+    ]);
     return rows[0] ? (JSON.parse(rows[0].value) as V) : undefined;
   }
 
@@ -133,6 +145,7 @@ export class SqliteStorage implements Storage {
   }
 
   async clear() {
-    for (const t of ['records', 'clocks', 'outbox', 'meta']) await this.db.execute(`DELETE FROM ${t}`);
+    for (const t of ['records', 'clocks', 'outbox', 'meta'])
+      await this.db.execute(`DELETE FROM ${t}`);
   }
 }

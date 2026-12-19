@@ -6,7 +6,15 @@ import { IndexedDbStorage, SqliteStorage, type Storage } from '@heuleum/storage'
 import { llamaCppRuntime, ollamaRuntime, WebLlmRuntime, type LlmRuntime } from '@heuleum/mul';
 import type { MulModelSize } from '@heuleum/core';
 
-export type WindowView = 'main' | 'island' | 'capture' | 'tray' | 'timer' | 'widget-today' | 'widget-next' | 'widget-habits';
+export type WindowView =
+  | 'main'
+  | 'island'
+  | 'capture'
+  | 'tray'
+  | 'timer'
+  | 'widget-today'
+  | 'widget-next'
+  | 'widget-habits';
 
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
@@ -51,7 +59,9 @@ export const bus = {
       let off: (() => void) | null = null;
       let cancelled = false;
       void import('@tauri-apps/api/event').then(({ listen }) =>
-        listen(`heuleum:${event}`, (e) => handler(e.payload)).then((u) => (cancelled ? u() : (off = u))),
+        listen(`heuleum:${event}`, (e) => handler(e.payload)).then((u) =>
+          cancelled ? u() : (off = u),
+        ),
       );
       return () => {
         cancelled = true;
@@ -72,7 +82,10 @@ async function webSecretKey(): Promise<CryptoKey> {
   const db = await openSecretDb();
   const existing = await idbGet<CryptoKey>(db, 'key');
   if (existing) return existing;
-  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, [
+    'encrypt',
+    'decrypt',
+  ]);
   await idbPut(db, 'key', key);
   return key;
 }
@@ -106,7 +119,11 @@ export const secrets = {
     const db = await openSecretDb();
     const blob = await idbGet<{ iv: Uint8Array; data: ArrayBuffer }>(db, `s:${name}`);
     if (!blob) return null;
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.iv as BufferSource }, await webSecretKey(), blob.data);
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: blob.iv as BufferSource },
+      await webSecretKey(),
+      blob.data,
+    );
     return new TextDecoder().decode(plain);
   },
   async set(name: string, value: string | null): Promise<void> {
@@ -114,7 +131,11 @@ export const secrets = {
     const db = await openSecretDb();
     if (value === null) return idbPut(db, `s:${name}`, undefined);
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await webSecretKey(), new TextEncoder().encode(value));
+    const data = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      await webSecretKey(),
+      new TextEncoder().encode(value),
+    );
     await idbPut(db, `s:${name}`, { iv, data });
   },
 };
@@ -149,7 +170,8 @@ export const platform = {
     }
     if (typeof Notification === 'undefined') return;
     if (Notification.permission === 'default') await Notification.requestPermission();
-    if (Notification.permission === 'granted') new Notification(title, { body, icon: '/icons/icon-192.png' });
+    if (Notification.permission === 'granted')
+      new Notification(title, { body, icon: '/icons/icon-192.png' });
   },
 
   async setAutostart(on: boolean) {
@@ -206,7 +228,9 @@ export const platform = {
     if (isTauri) {
       const ollama = ollamaRuntime(size);
       if (await ollama.available()) return ollama;
-      const status = await invoke<{ port: number | null; downloaded: boolean }>('mul_status', { size }).catch(() => null);
+      const status = await invoke<{ port: number | null; downloaded: boolean }>('mul_status', {
+        size,
+      }).catch(() => null);
       if (status?.port) return llamaCppRuntime(status.port, size);
       return null;
     }

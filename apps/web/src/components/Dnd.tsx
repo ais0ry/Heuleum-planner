@@ -17,7 +17,13 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { addMinutes, startOfDay } from 'date-fns';
 import type { Task, TaskStatus } from '@heuleum/core';
@@ -35,7 +41,12 @@ export function AppDnd({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<Task | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    // Space/Enter are Heuleum's complete/edit keys, so keyboard dragging uses G (grab), then
+    // arrows, and G or Enter to drop.
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ['KeyG'], cancel: ['Escape'], end: ['KeyG', 'Enter', 'Space'] },
+    }),
   );
 
   const onStart = (e: DragStartEvent) => {
@@ -48,7 +59,10 @@ export function AppDnd({ children }: { children: ReactNode }) {
     const id = String(e.active.id).replace(/^drag:/, '');
     const over = e.over;
     if (!over) return;
-    const data = (over.data.current ?? {}) as Partial<DropData> & { sortable?: { containerId: string }; list?: string[] };
+    const data = (over.data.current ?? {}) as Partial<DropData> & {
+      sortable?: { containerId: string };
+      list?: string[];
+    };
     const selected = useApp.getState().selected;
     const ids = selected.includes(id) ? selected : [id];
 
@@ -64,13 +78,17 @@ export function AppDnd({ children }: { children: ReactNode }) {
       await moveTasksToDay(ids, startOfDay(new Date(data.date!)));
     } else if (data.kind === 'status') {
       for (const x of ids) {
-        await updateTask(x, { status: data.status!, completedAt: data.status === 'done' ? new Date().toISOString() : null });
+        await updateTask(x, {
+          status: data.status!,
+          completedAt: data.status === 'done' ? new Date().toISOString() : null,
+        });
       }
     } else if (data.kind === 'timeline') {
       // Where did the pointer end up? activator position + delta, relative to the timeline top.
       const pointer = e.activatorEvent as PointerEvent | MouseEvent;
       const y = ('clientY' in pointer ? pointer.clientY : 0) + e.delta.y - over.rect.top;
-      const minutes = Math.round(y / data.pxPerMinute! / data.snap!) * data.snap! + data.startHour! * 60;
+      const minutes =
+        Math.round(y / data.pxPerMinute! / data.snap!) * data.snap! + data.startHour! * 60;
       const task = useApp.getState().tasks.find((t) => t.id === id);
       const est = task?.estimateMinutes ?? useApp.getState().settings.defaultEstimateMinutes;
       const start = addMinutes(startOfDay(new Date(data.date!)), Math.max(0, minutes));
@@ -79,7 +97,13 @@ export function AppDnd({ children }: { children: ReactNode }) {
   };
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onStart} onDragEnd={onEnd} onDragCancel={() => setActive(null)}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragStart={onStart}
+      onDragEnd={onEnd}
+      onDragCancel={() => setActive(null)}
+    >
       {children}
       <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.22,1,0.36,1)' }}>
         {active ? (
@@ -93,7 +117,15 @@ export function AppDnd({ children }: { children: ReactNode }) {
 }
 
 /** Sortable list of tasks. */
-export function SortableTasks({ id, tasks, compact }: { id: string; tasks: Task[]; compact?: boolean }) {
+export function SortableTasks({
+  id,
+  tasks,
+  compact,
+}: {
+  id: string;
+  tasks: Task[];
+  compact?: boolean;
+}) {
   const ids = tasks.map((t) => t.id);
   return (
     <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
@@ -107,10 +139,25 @@ export function SortableTasks({ id, tasks, compact }: { id: string; tasks: Task[
 }
 
 function SortableRow({ task, list, compact }: { task: Task; list: string[]; compact?: boolean }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, data: { list } });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    data: { list },
+  });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.35 : 1 }}>
-      <TaskRow task={task} visibleIds={list} compact={compact} dragHandleProps={{ ...attributes, ...listeners, role: 'option', tabIndex: -1 }} />
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition,
+        opacity: isDragging ? 0.35 : 1,
+      }}
+    >
+      <TaskRow
+        task={task}
+        visibleIds={list}
+        compact={compact}
+        dragHandleProps={{ ...attributes, ...listeners, role: 'option', tabIndex: -1 }}
+      />
     </div>
   );
 }
@@ -120,12 +167,26 @@ export function DraggableTask({ task, compact }: { task: Task; compact?: boolean
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `drag:${task.id}` });
   return (
     <div ref={setNodeRef} style={{ opacity: isDragging ? 0.35 : 1 }}>
-      <TaskRow task={task} compact={compact} dragHandleProps={{ ...attributes, ...listeners, role: 'option', tabIndex: -1 }} />
+      <TaskRow
+        task={task}
+        compact={compact}
+        dragHandleProps={{ ...attributes, ...listeners, role: 'option', tabIndex: -1 }}
+      />
     </div>
   );
 }
 
-export function DropZone({ id, data, className, children }: { id: string; data: DropData; className?: string; children: ReactNode | ((isOver: boolean) => ReactNode) }) {
+export function DropZone({
+  id,
+  data,
+  className,
+  children,
+}: {
+  id: string;
+  data: DropData;
+  className?: string;
+  children: ReactNode | ((isOver: boolean) => ReactNode);
+}) {
   const { setNodeRef, isOver } = useDroppable({ id, data });
   return (
     <div ref={setNodeRef} className={className} data-over={isOver || undefined}>

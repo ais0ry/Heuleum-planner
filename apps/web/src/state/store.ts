@@ -17,8 +17,26 @@ import {
 import { getServices } from './services';
 import { bus } from '../platform';
 
-export type Tab = 'dashboard' | 'today' | 'week' | 'projects' | 'calendar' | 'journal' | 'focus' | 'settings' | 'activity';
-export const TABS: Tab[] = ['dashboard', 'today', 'week', 'projects', 'calendar', 'journal', 'focus', 'settings'];
+export type Tab =
+  | 'dashboard'
+  | 'today'
+  | 'week'
+  | 'projects'
+  | 'calendar'
+  | 'journal'
+  | 'focus'
+  | 'settings'
+  | 'activity';
+export const TABS: Tab[] = [
+  'dashboard',
+  'today',
+  'week',
+  'projects',
+  'calendar',
+  'journal',
+  'focus',
+  'settings',
+];
 
 export type Ritual = 'morning' | 'evening' | 'weekly' | null;
 
@@ -132,9 +150,12 @@ export const useApp = create<AppState>((set, get) => ({
 
   set: (patch) => {
     set(patch);
-    if ('captureDraft' in patch) localStorage.setItem('heuleum.captureDraft', patch.captureDraft ?? '');
-    if ('focus' in patch) localStorage.setItem('heuleum.focus', JSON.stringify(patch.focus ?? null));
-    if ('sidebarCollapsed' in patch) localStorage.setItem('heuleum.sidebar', patch.sidebarCollapsed ? 'collapsed' : 'open');
+    if ('captureDraft' in patch)
+      localStorage.setItem('heuleum.captureDraft', patch.captureDraft ?? '');
+    if ('focus' in patch)
+      localStorage.setItem('heuleum.focus', JSON.stringify(patch.focus ?? null));
+    if ('sidebarCollapsed' in patch)
+      localStorage.setItem('heuleum.sidebar', patch.sidebarCollapsed ? 'collapsed' : 'open');
   },
 
   reload: async (type) => {
@@ -152,9 +173,21 @@ export const useApp = create<AppState>((set, get) => ({
 
   loadAll: async () => {
     await Promise.all(
-      (['task', 'project', 'goal', 'tag', 'habit', 'journal', 'calendarEvent', 'calendarAccount', 'focusSession', 'mulAction', 'settings'] as EntityType[]).map((t) =>
-        get().reload(t),
-      ),
+      (
+        [
+          'task',
+          'project',
+          'goal',
+          'tag',
+          'habit',
+          'journal',
+          'calendarEvent',
+          'calendarAccount',
+          'focusSession',
+          'mulAction',
+          'settings',
+        ] as EntityType[]
+      ).map((t) => get().reload(t)),
     );
     set({ loaded: true });
   },
@@ -163,7 +196,8 @@ export const useApp = create<AppState>((set, get) => ({
   openTask: (id) => set({ detailTaskId: id }),
   select: (id, mode = 'single', visible = []) => {
     const cur = get().selected;
-    if (mode === 'toggle') set({ selected: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id], cursor: id });
+    if (mode === 'toggle')
+      set({ selected: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id], cursor: id });
     else if (mode === 'range' && get().cursor && visible.length) {
       const a = visible.indexOf(get().cursor!);
       const b = visible.indexOf(id);

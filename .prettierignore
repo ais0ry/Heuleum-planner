@@ -3,3 +3,7 @@ dist
 apps/desktop/src-tauri/target
 apps/desktop/src-tauri/gen
 assets/icons
+test-results
+playwright-report
+apps/desktop/src-tauri/icons
+apps/web/public

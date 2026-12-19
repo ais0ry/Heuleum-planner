@@ -83,7 +83,9 @@ export class SupabaseTransport implements SyncTransport {
   }
 
   async putEnvelope(envelope: KeyEnvelope) {
-    const { error } = await this.client.from('sync_keys').upsert({ envelope }, { onConflict: 'user_id' });
+    const { error } = await this.client
+      .from('sync_keys')
+      .upsert({ envelope }, { onConflict: 'user_id' });
     if (error) throw error;
   }
 }

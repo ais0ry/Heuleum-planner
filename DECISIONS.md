@@ -15,7 +15,7 @@ Choices made where the brief was open. Rule of thumb: faster to use, calmer to l
 - **Bare hours mean afternoon.** "call mom at 3" / "3시 회의" → 15:00 when no am/pm is given and
   the hour is 1–7. Tasks at 3am are rare; mis-parsing them is cheaper than mis-parsing 3pm.
 - **Timed captures become scheduled blocks.** If the input carries a time ("gym tmrw 7pm"), the
-  task gets `dueAt` *and* `scheduledStart/End` (duration or the 30-minute default), so it shows on
+  task gets `dueAt` _and_ `scheduledStart/End` (duration or the 30-minute default), so it shows on
   the timeline even with time-blocking off. Date-only input sets `dueAt` only.
 - **"After completion" recurrence.** RRULE has no such concept. We store it as a standard rule plus
   an extension part: `FREQ=DAILY;INTERVAL=3;X-HEULEUM-FROM=COMPLETION`. `X-` parts are stripped
@@ -81,3 +81,11 @@ Choices made where the brief was open. Rule of thumb: faster to use, calmer to l
 - **Secondary windows are created lazily.** Only the main window exists at launch. Island,
   capture, tray, timer and widgets are built the first time they're shown, which keeps launch
   memory low.
+- **TypeScript 6, not 7.** typescript-eslint doesn't support the TypeScript 7 compiler API yet,
+  so the repo pins `typescript@~6.0`. Revisit when typescript-eslint supports 7.
+- **Keyboard dragging uses `G`.** dnd-kit's default Space/Enter would collide with
+  complete/edit. `G` grabs a task, arrows move it, `G`/`Enter` drops it and `Esc` cancels.
+- **E2E "sync" covers what can run in CI.** Cloud sync has unit tests against an in-memory
+  transport, including encryption, conflicts and tombstones. The Playwright test checks that two
+  windows stay in step and that data survives a reload. A live Supabase test needs a project and
+  credentials that a public CI doesn't have.

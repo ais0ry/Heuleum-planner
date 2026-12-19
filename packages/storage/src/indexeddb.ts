@@ -53,7 +53,13 @@ export class IndexedDbStorage implements Storage {
 
   async bulkPut<T extends EntityType>(type: T, records: EntityMap[T][]) {
     await this.db.records.bulkPut(
-      records.map((r) => ({ pk: `${type}:${r.id}`, type, id: r.id, deleted: r.deletedAt ? 1 : 0, data: r })),
+      records.map((r) => ({
+        pk: `${type}:${r.id}`,
+        type,
+        id: r.id,
+        deleted: r.deletedAt ? 1 : 0,
+        data: r,
+      })),
     );
   }
 
@@ -95,6 +101,11 @@ export class IndexedDbStorage implements Storage {
   }
 
   async clear() {
-    await Promise.all([this.db.records.clear(), this.db.clocks.clear(), this.db.outbox.clear(), this.db.meta.clear()]);
+    await Promise.all([
+      this.db.records.clear(),
+      this.db.clocks.clear(),
+      this.db.outbox.clear(),
+      this.db.meta.clear(),
+    ]);
   }
 }

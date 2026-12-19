@@ -80,11 +80,21 @@ function findSimpleSpans(s: string): Span[] {
 
   // Priority: !1 … !4, p1 … p4
   for (const m of matchAll(new RegExp(`${wordStart}(?:!([1-4])|[pP]([1-4]))${wordEnd}`, 'gu'), s)) {
-    spans.push({ kind: 'priority', start: m.index, end: m.index + m[0].length, value: Number(m[1] ?? m[2]) });
+    spans.push({
+      kind: 'priority',
+      start: m.index,
+      end: m.index + m[0].length,
+      value: Number(m[1] ?? m[2]),
+    });
   }
   // Tags: #word (any script)
   for (const m of matchAll(new RegExp(`(?<![${L}])#([${L}\\-]+)`, 'gu'), s)) {
-    spans.push({ kind: 'tag', start: m.index, end: m.index + m[0].length, value: m[1]!.toLowerCase() });
+    spans.push({
+      kind: 'tag',
+      start: m.index,
+      end: m.index + m[0].length,
+      value: m[1]!.toLowerCase(),
+    });
   }
   // Project: @Name or /Name at a word start
   for (const m of matchAll(new RegExp(`(?:^|(?<=\\s))[@/]([${L}\\-]+)`, 'gu'), s)) {
@@ -101,7 +111,10 @@ function findSimpleSpans(s: string): Span[] {
     // compact: "1h30m", "45m", "90min", "2h"
     new RegExp(`${wordStart}(\\d+(?:[.,]\\d+)?)(h|m|min|mins)(?:(\\d+)m?)?${wordEnd}`, 'giu'),
     // ru: "на 2 часа", "на 30 минут", "1 ч"
-    new RegExp(`${wordStart}(?:на\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(ч|час|часа|часов|мин|минут|минуты|минуту)${wordEnd}`, 'giu'),
+    new RegExp(
+      `${wordStart}(?:на\\s+)?(\\d+(?:[.,]\\d+)?)\\s*(ч|час|часа|часов|мин|минут|минуты|минуту)${wordEnd}`,
+      'giu',
+    ),
     // ko: "2시간", "1시간 30분", "30분 동안"
     /(\d+(?:\.\d+)?)\s*(시간)(?:\s*(\d+)\s*분)?(?:\s*동안)?/gu,
     /(\d+)\s*(분)\s*동안/gu,
@@ -124,7 +137,9 @@ function findSimpleSpans(s: string): Span[] {
 
 /** Drop spans overlapping an earlier, longer span. */
 function dedupe(spans: Span[]): Span[] {
-  const sorted = [...spans].sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
+  const sorted = [...spans].sort(
+    (a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start,
+  );
   const kept: Span[] = [];
   for (const sp of sorted) {
     if (kept.some((k) => sp.start < k.end && k.start < sp.end)) continue;
@@ -136,7 +151,8 @@ function dedupe(spans: Span[]): Span[] {
 function mask(s: string, spans: { start: number; end: number }[]): string {
   // Replace with spaces of equal UTF-16 length so indices stay valid.
   let out = s;
-  for (const sp of spans) out = out.slice(0, sp.start) + ' '.repeat(sp.end - sp.start) + out.slice(sp.end);
+  for (const sp of spans)
+    out = out.slice(0, sp.start) + ' '.repeat(sp.end - sp.start) + out.slice(sp.end);
   return out;
 }
 
@@ -177,7 +193,12 @@ export function parseCapture(input: string, opts: ParseOptions = {}): ParsedCapt
   let spans = dedupe(findSimpleSpans(input)).filter((sp) => !ignore.has(keyOf(sp)));
   const dateHit = findDate(mask(input, spans), now);
   if (dateHit && !ignore.has(`date:${dateHit.start}`)) {
-    spans.push({ kind: 'date', start: dateHit.start, end: dateHit.end, value: dateHit.date.toISOString() });
+    spans.push({
+      kind: 'date',
+      start: dateHit.start,
+      end: dateHit.end,
+      value: dateHit.date.toISOString(),
+    });
     spans = spans.sort((a, b) => a.start - b.start);
   }
 
@@ -222,7 +243,10 @@ export function parseCapture(input: string, opts: ParseOptions = {}): ParsedCapt
   // Confidence: share of non-space characters we either kept as a plausible title or understood.
   const leftover = title.replace(/[\s.,!?]/g, '');
   const suspicious = /\d/.test(leftover) && !dueAt; // numbers we couldn't place
-  const confidence = Math.max(0.2, Math.min(1, (suspicious ? 0.5 : 1) - (title.length > 80 ? 0.2 : 0)));
+  const confidence = Math.max(
+    0.2,
+    Math.min(1, (suspicious ? 0.5 : 1) - (title.length > 80 ? 0.2 : 0)),
+  );
 
   return {
     title,

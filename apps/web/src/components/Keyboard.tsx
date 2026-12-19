@@ -9,11 +9,19 @@ import { modKey } from '../platform';
 
 function isTyping(e: KeyboardEvent) {
   const el = e.target as HTMLElement | null;
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable || el.getAttribute('role') === 'combobox');
+  return (
+    !!el &&
+    (el.tagName === 'INPUT' ||
+      el.tagName === 'TEXTAREA' ||
+      el.isContentEditable ||
+      el.getAttribute('role') === 'combobox')
+  );
 }
 
 function visibleTaskIds(): string[] {
-  return [...document.querySelectorAll<HTMLElement>('main [data-task-id]')].map((el) => el.dataset.taskId!);
+  return [...document.querySelectorAll<HTMLElement>('main [data-task-id]')].map(
+    (el) => el.dataset.taskId!,
+  );
 }
 
 export function useGlobalKeys() {
@@ -50,6 +58,8 @@ export function useGlobalKeys() {
         return;
       }
       if (e.key === 'Escape') {
+        // A dialog/drawer closes itself on Escape; don't also drop the selection behind it.
+        if ((e.target as HTMLElement | null)?.closest?.('[role="dialog"]')) return;
         if (s.focus?.fullscreen) s.set({ focus: { ...s.focus, fullscreen: false } });
         else if (s.detailTaskId) s.set({ detailTaskId: null });
         else if (s.selected.length) s.set({ selected: [] });
@@ -72,7 +82,10 @@ export function useGlobalKeys() {
         if (!ids.length) return;
         e.preventDefault();
         const cur = s.cursor ? ids.indexOf(s.cursor) : -1;
-        const next = e.key === 'ArrowDown' || e.key === 'j' ? Math.min(ids.length - 1, cur + 1) : Math.max(0, cur - 1);
+        const next =
+          e.key === 'ArrowDown' || e.key === 'j'
+            ? Math.min(ids.length - 1, cur + 1)
+            : Math.max(0, cur - 1);
         const id = ids[next]!;
         s.select(id, e.shiftKey ? 'range' : 'single', ids);
         document.querySelector(`main [data-task-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -163,6 +176,7 @@ export function ShortcutsOverlay() {
     ['↑ ↓ · J K', t('shortcuts.navigate')],
     [`Shift / ${modKey} + click`, t('shortcuts.select')],
     ['Space', t('shortcuts.complete')],
+    ['G', t('shortcuts.drag')],
     ['E · Enter', t('shortcuts.edit')],
     ['D', t('shortcuts.date')],
     ['P · 1–4', t('shortcuts.priority')],
@@ -173,7 +187,11 @@ export function ShortcutsOverlay() {
     ['?', t('shortcuts.help')],
   ];
   return (
-    <GlassDialog open={open} onOpenChange={(o) => set({ shortcutsOpen: o })} title={t('shortcuts.title')}>
+    <GlassDialog
+      open={open}
+      onOpenChange={(o) => set({ shortcutsOpen: o })}
+      title={t('shortcuts.title')}
+    >
       <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
         {rows.map(([k, label]) => (
           <div key={label} className="flex items-center justify-between gap-3 text-[14px]">

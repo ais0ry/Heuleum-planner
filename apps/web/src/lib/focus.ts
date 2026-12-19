@@ -13,7 +13,13 @@ function setFocus(f: FocusState | null) {
   void bus.emit('focus', f);
 }
 
-export async function startFocus(opts: { taskId?: string | null; minutes?: number; breakMinutes?: number; blockSites?: boolean; fullscreen?: boolean }) {
+export async function startFocus(opts: {
+  taskId?: string | null;
+  minutes?: number;
+  breakMinutes?: number;
+  blockSites?: boolean;
+  fullscreen?: boolean;
+}) {
   const s = useApp.getState();
   if (s.focus) await stopFocus(false);
   const minutes = opts.minutes ?? 25;
@@ -27,10 +33,14 @@ export async function startFocus(opts: { taskId?: string | null; minutes?: numbe
     blockedSitesUsed: Boolean(opts.blockSites && platform.canBlock),
   });
   const task = opts.taskId ? s.tasks.find((t) => t.id === opts.taskId) : null;
-  if (task && task.status === 'todo') await getServices().repo.update('task', task.id, { status: 'doing' });
+  if (task && task.status === 'todo')
+    await getServices().repo.update('task', task.id, { status: 'doing' });
   if (opts.blockSites && platform.canBlock) {
-    await platform.blockSites(s.settings.blockedSites).catch(() => toast({ tone: 'error', message: i18next.t('focus.blockPermission') }));
-    if (s.settings.blockedApps.length) await platform.watchApps(s.settings.blockedApps, task?.title ?? i18next.t('focus.noTask'));
+    await platform
+      .blockSites(s.settings.blockedSites)
+      .catch(() => toast({ tone: 'error', message: i18next.t('focus.blockPermission') }));
+    if (s.settings.blockedApps.length)
+      await platform.watchApps(s.settings.blockedApps, task?.title ?? i18next.t('focus.noTask'));
   }
   setFocus({
     sessionId: session.id,
@@ -61,7 +71,8 @@ export function resumeFocus() {
 export async function stopFocus(log = true) {
   const f = useApp.getState().focus;
   if (!f) return;
-  if (log) await getServices().repo.update('focusSession', f.sessionId, { end: new Date().toISOString() });
+  if (log)
+    await getServices().repo.update('focusSession', f.sessionId, { end: new Date().toISOString() });
   if (f.blockSites) {
     await platform.unblockSites().catch(() => {});
     await platform.unwatchApps().catch(() => {});
@@ -83,7 +94,13 @@ export async function tickFocus() {
     if (f.blockSites) await platform.unblockSites().catch(() => {});
     void platform.notify('Heuleum', i18next.t('focus.sessionDone'));
     toast({ tone: 'success', message: i18next.t('focus.sessionDone') });
-    setFocus({ ...f, phase: 'break', endsAt: Date.now() + f.breakMinutes * 60_000, remaining: null, blockSites: false });
+    setFocus({
+      ...f,
+      phase: 'break',
+      endsAt: Date.now() + f.breakMinutes * 60_000,
+      remaining: null,
+      blockSites: false,
+    });
   } else {
     void platform.notify('Heuleum', i18next.t('focus.breakDone'));
     toast({ tone: 'info', message: i18next.t('focus.breakDone') });

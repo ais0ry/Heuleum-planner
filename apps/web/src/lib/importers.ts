@@ -43,14 +43,25 @@ interface GTask {
 export async function previewGoogleTasks(): Promise<ImportPreview> {
   const account = useApp.getState().calendarAccounts.find((a) => a.provider === 'google');
   if (!account) throw new Error('GOOGLE_NOT_CONNECTED');
-  const lists = await googleApi<{ items?: { id: string; title: string }[] }>(account, '/tasks/v1/users/@me/lists?maxResults=100');
+  const lists = await googleApi<{ items?: { id: string; title: string }[] }>(
+    account,
+    '/tasks/v1/users/@me/lists?maxResults=100',
+  );
   const out: ImportPreview = { source: 'google-tasks', lists: [] };
   for (const list of lists.items ?? []) {
     const items: ImportItem[] = [];
     let pageToken = '';
     do {
-      const q = new URLSearchParams({ maxResults: '100', showCompleted: 'false', showHidden: 'false', ...(pageToken ? { pageToken } : {}) });
-      const res = await googleApi<{ items?: GTask[]; nextPageToken?: string }>(account, `/tasks/v1/lists/${encodeURIComponent(list.id)}/tasks?${q}`);
+      const q = new URLSearchParams({
+        maxResults: '100',
+        showCompleted: 'false',
+        showHidden: 'false',
+        ...(pageToken ? { pageToken } : {}),
+      });
+      const res = await googleApi<{ items?: GTask[]; nextPageToken?: string }>(
+        account,
+        `/tasks/v1/lists/${encodeURIComponent(list.id)}/tasks?${q}`,
+      );
       for (const t of res.items ?? []) {
         if (t.deleted || !t.title?.trim()) continue;
         items.push({
@@ -93,7 +104,16 @@ export async function previewReminders(): Promise<ImportPreview> {
   for (const r of rows) {
     if (r.completed) continue;
     const list = byList.get(r.list) ?? [];
-    list.push({ sourceId: `reminders:${r.id}`, title: r.title, notes: r.notes ?? '', dueAt: r.due, completed: false, priority: icsPriority(r.priority), tags: [], recurrenceRule: null });
+    list.push({
+      sourceId: `reminders:${r.id}`,
+      title: r.title,
+      notes: r.notes ?? '',
+      dueAt: r.due,
+      completed: false,
+      priority: icsPriority(r.priority),
+      tags: [],
+      recurrenceRule: null,
+    });
     byList.set(r.list, list);
   }
   return { source: 'reminders', lists: [...byList].map(([name, items]) => ({ name, items })) };
@@ -164,7 +184,10 @@ export function previewCsv(text: string, fileName = 'Import'): ImportPreview {
   if (!header) return { source: 'csv', lists: [] };
   const cols = header.map((h) => h.trim().toLowerCase());
   const find = (...names: string[]) => cols.findIndex((c) => names.includes(c));
-  const iTitle = Math.max(0, find('title', 'name', 'task', 'content', 'название', 'задача', '제목', '할 일'));
+  const iTitle = Math.max(
+    0,
+    find('title', 'name', 'task', 'content', 'название', 'задача', '제목', '할 일'),
+  );
   const iNotes = find('notes', 'description', 'note', 'заметки', '메모');
   const iDue = find('due', 'due date', 'date', 'deadline', 'срок', '마감');
   const iList = find('list', 'project', 'список', 'проект', '목록', '프로젝트');
@@ -187,7 +210,13 @@ export function previewCsv(text: string, fileName = 'Import'): ImportPreview {
       dueAt: parsed && !isNaN(parsed.getTime()) ? parsed.toISOString() : null,
       completed: false,
       priority: prio >= 1 && prio <= 4 ? (prio as 1 | 2 | 3 | 4) : 4,
-      tags: iTags >= 0 ? (r[iTags] ?? '').split(/[\s,]+/).filter(Boolean).map((x) => x.replace(/^#/, '')) : [],
+      tags:
+        iTags >= 0
+          ? (r[iTags] ?? '')
+              .split(/[\s,]+/)
+              .filter(Boolean)
+              .map((x) => x.replace(/^#/, ''))
+          : [],
       recurrenceRule: null,
     });
     byList.set(name, list);

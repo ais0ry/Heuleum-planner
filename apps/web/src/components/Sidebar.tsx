@@ -38,7 +38,16 @@ export function Sidebar() {
   const set = useApp((s) => s.set);
   const focus = useApp((s) => s.focus);
   const syncStatus = useApp((s) => s.syncStatus);
-  const overdue = useApp((s) => s.tasks.filter((x) => !x.deletedAt && x.status !== 'done' && x.dueAt && new Date(x.dueAt) < new Date(new Date().setHours(0, 0, 0, 0))).length);
+  const overdue = useApp(
+    (s) =>
+      s.tasks.filter(
+        (x) =>
+          !x.deletedAt &&
+          x.status !== 'done' &&
+          x.dueAt &&
+          new Date(x.dueAt) < new Date(new Date().setHours(0, 0, 0, 0)),
+      ).length,
+  );
   const { fast } = useMotionPrefs();
 
   const item = (id: Tab, index?: number) => {
@@ -57,16 +66,29 @@ export function Sidebar() {
           active ? 'text-fg' : 'text-fg-2 hover:bg-hover hover:text-fg',
         )}
       >
-        {active && <motion.span layoutId="nav-active" transition={fast} className="absolute inset-0 rounded-pill bg-accent-soft" />}
+        {active && (
+          <motion.span
+            layoutId="nav-active"
+            transition={fast}
+            className="absolute inset-0 rounded-pill bg-accent-soft"
+          />
+        )}
         <Icon size={18} className={cx('relative shrink-0', active && 'text-accent')} />
         {!collapsed && <span className="relative flex-1 truncate text-left">{label}</span>}
         {!collapsed && index !== undefined && (
-          <span className="relative hidden text-[11px] text-fg-3 lg:inline">
-            {index + 1}
-          </span>
+          <span className="relative hidden text-[11px] text-fg-3 lg:inline">{index + 1}</span>
         )}
-        {id === 'today' && overdue > 0 && <Dot size={7} className={cx('relative', collapsed && 'absolute right-1.5 top-1.5')} />}
-        {id === 'focus' && focus && <Dot size={7} pulse color="var(--heu-jade)" className={cx('relative', collapsed && 'absolute right-1.5 top-1.5')} />}
+        {id === 'today' && overdue > 0 && (
+          <Dot size={7} className={cx('relative', collapsed && 'absolute right-1.5 top-1.5')} />
+        )}
+        {id === 'focus' && focus && (
+          <Dot
+            size={7}
+            pulse
+            color="var(--heu-jade)"
+            className={cx('relative', collapsed && 'absolute right-1.5 top-1.5')}
+          />
+        )}
       </button>
     );
     return collapsed ? (
@@ -86,13 +108,19 @@ export function Sidebar() {
       className="glass relative z-10 m-3 mr-0 flex shrink-0 flex-col gap-1 overflow-hidden p-3"
       data-tauri-drag-region
     >
-      <div className={cx('mb-3 flex items-center gap-2', collapsed ? 'justify-center' : 'px-2')} data-tauri-drag-region>
+      <div
+        className={cx('mb-3 flex items-center gap-2', collapsed ? 'justify-center' : 'px-2')}
+        data-tauri-drag-region
+      >
         <LogoMark size={20} />
         {!collapsed && <span className="text-[17px] font-semibold tracking-tight">Heuleum</span>}
       </div>
       <button
         onClick={() => set({ paletteOpen: true })}
-        className={cx('mb-2 flex h-9 items-center gap-2 rounded-pill bg-hover text-[13px] text-fg-3 hover:text-fg-2', collapsed ? 'w-10 justify-center' : 'px-3')}
+        className={cx(
+          'mb-2 flex h-9 items-center gap-2 rounded-pill bg-hover text-[13px] text-fg-3 hover:text-fg-2',
+          collapsed ? 'w-10 justify-center' : 'px-3',
+        )}
         aria-label={t('palette.placeholder')}
       >
         <Search size={15} />
@@ -107,7 +135,10 @@ export function Sidebar() {
       <div className="flex-1" />
       <button
         onClick={() => set({ mulOpen: true })}
-        className={cx('flex h-10 items-center gap-3 rounded-pill text-[14px] font-medium text-fg-2 hover:bg-hover hover:text-fg', collapsed ? 'w-10 justify-center' : 'px-2.5')}
+        className={cx(
+          'flex h-10 items-center gap-3 rounded-pill text-[14px] font-medium text-fg-2 hover:bg-hover hover:text-fg',
+          collapsed ? 'w-10 justify-center' : 'px-2.5',
+        )}
         aria-label={t('mul.chat')}
       >
         <MulAvatar size={22} />
@@ -120,12 +151,34 @@ export function Sidebar() {
       </button>
       {item('activity')}
       {item('settings', 7)}
-      <div className={cx('mt-1 flex items-center', collapsed ? 'flex-col gap-2' : 'justify-between px-1')}>
-        <span className="flex items-center gap-1.5 text-[11px] text-fg-3" title={t(`settings.syncStatus.${syncStatus}`)}>
-          <Dot size={6} color={syncStatus === 'idle' ? 'var(--heu-jade)' : syncStatus === 'error' ? '#ff4d4d' : 'var(--heu-fg-3)'} pulse={syncStatus === 'syncing'} />
+      <div
+        className={cx(
+          'mt-1 flex items-center',
+          collapsed ? 'flex-col gap-2' : 'justify-between px-1',
+        )}
+      >
+        <span
+          className="flex items-center gap-1.5 text-[11px] text-fg-3"
+          title={t(`settings.syncStatus.${syncStatus}`)}
+        >
+          <Dot
+            size={6}
+            color={
+              syncStatus === 'idle'
+                ? 'var(--heu-jade)'
+                : syncStatus === 'error'
+                  ? '#ff4d4d'
+                  : 'var(--heu-fg-3)'
+            }
+            pulse={syncStatus === 'syncing'}
+          />
           {!collapsed && t(`settings.syncStatus.${syncStatus}`)}
         </span>
-        <IconButton size="sm" label={collapsed ? t('nav.expand') : t('nav.collapse')} onClick={() => set({ sidebarCollapsed: !collapsed })}>
+        <IconButton
+          size="sm"
+          label={collapsed ? t('nav.expand') : t('nav.collapse')}
+          onClick={() => set({ sidebarCollapsed: !collapsed })}
+        >
           {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
         </IconButton>
       </div>

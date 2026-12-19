@@ -57,7 +57,9 @@ function noiseBuffer(ac: AudioContext, kind: 'white' | 'brown' | 'pink', seconds
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch);
     let last = 0;
-    let b0 = 0, b1 = 0, b2 = 0;
+    let b0 = 0,
+      b1 = 0,
+      b2 = 0;
     for (let i = 0; i < len; i++) {
       const w = Math.random() * 2 - 1;
       if (kind === 'white') d[i] = w;

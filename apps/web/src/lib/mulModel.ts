@@ -40,7 +40,9 @@ export async function downloadModel() {
   set({ modelProgress: 0 });
   try {
     if (isTauri) {
-      const off = bus.on('mul-progress', (p) => set({ modelProgress: (p as { progress: number }).progress }));
+      const off = bus.on('mul-progress', (p) =>
+        set({ modelProgress: (p as { progress: number }).progress }),
+      );
       await platform.downloadModel(size);
       off();
       await platform.startModel(size);

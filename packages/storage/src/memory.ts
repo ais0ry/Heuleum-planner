@@ -39,7 +39,10 @@ export class MemoryStorage implements Storage {
   }
 
   async getClocks(keys: string[]) {
-    return keys.map((k) => this.clocks.get(k)).filter((x): x is ClockRecord => !!x).map(clone);
+    return keys
+      .map((k) => this.clocks.get(k))
+      .filter((x): x is ClockRecord => !!x)
+      .map(clone);
   }
 
   async putClocks(records: ClockRecord[]) {

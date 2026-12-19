@@ -64,10 +64,13 @@ export class SyncEngine {
     for (;;) {
       const items = await storage.listOutbox(BATCH);
       if (!items.length) return total;
-      const clocks = new Map((await storage.getClocks(items.map((i) => i.key))).map((c) => [c.key, c.clocks]));
+      const clocks = new Map(
+        (await storage.getClocks(items.map((i) => i.key))).map((c) => [c.key, c.clocks]),
+      );
       const rows: RemoteRow[] = [];
       for (const item of items) {
-        const record = (await storage.get(item.type, item.id)) as unknown as Record<string, unknown> | undefined;
+        const record = (await storage.get(item.type, item.id)) as unknown as
+          Record<string, unknown> | undefined;
         if (!record) continue;
         const payload: Payload = { record, clocks: clocks.get(item.key) ?? {} };
         const blob = await encryptJson(this.dataKey, payload, item.key);
@@ -103,7 +106,8 @@ export class SyncEngine {
         } catch {
           continue; // tampered or foreign blob: ignore, never crash sync
         }
-        const localRecord = (await storage.get(row.entityType, row.id)) as unknown as Record<string, unknown> | undefined;
+        const localRecord = (await storage.get(row.entityType, row.id)) as unknown as
+          Record<string, unknown> | undefined;
         const [localClocks] = await storage.getClocks([key]);
         const merged = mergeRecords(
           localRecord ? { record: localRecord, clocks: localClocks?.clocks ?? {} } : null,
@@ -121,7 +125,9 @@ export class SyncEngine {
         }
         if (merged.localWon) {
           // Our newer fields must reach the other devices too.
-          await storage.putOutbox([{ key, type: row.entityType, id: row.id, hlc: this.repo.clock.tick() }]);
+          await storage.putOutbox([
+            { key, type: row.entityType, id: row.id, hlc: this.repo.clock.tick() },
+          ]);
         }
       }
 

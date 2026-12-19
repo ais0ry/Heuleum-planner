@@ -2,7 +2,14 @@ import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from '@heuleum/i18n';
-import { FlowBackground, GlassDialog, MotionProvider, Toaster, TipProvider, useMotionPrefs } from '@heuleum/ui';
+import {
+  FlowBackground,
+  GlassDialog,
+  MotionProvider,
+  Toaster,
+  TipProvider,
+  useMotionPrefs,
+} from '@heuleum/ui';
 import { useApp, type Tab } from './state/store';
 import { bus, platform, type WindowView } from './platform';
 import { Sidebar } from './components/Sidebar';
@@ -26,7 +33,9 @@ import { Activity } from './views/Activity';
 import { SecondaryWindow } from './views/Windows';
 import { useBatterySaver, useShellEffects } from './shell';
 
-export const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } } });
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
+});
 
 const VIEWS: Record<Tab, () => JSX.Element> = {
   dashboard: Dashboard,
@@ -45,7 +54,9 @@ export function App({ view }: { view: WindowView }) {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionProvider mode={motionLevel}>
-        <TipProvider delayDuration={400}>{view === 'main' ? <MainWindow /> : <SecondaryWindow view={view} />}</TipProvider>
+        <TipProvider delayDuration={400}>
+          {view === 'main' ? <MainWindow /> : <SecondaryWindow view={view} />}
+        </TipProvider>
       </MotionProvider>
     </QueryClientProvider>
   );
@@ -74,9 +85,19 @@ function MainWindow() {
       <FlowBackground paused={!flow || mode === 'reduced' || batterySaver} image={background} />
       <div className="relative z-[1] flex h-full">
         <Sidebar />
-        <main id="main" className="min-w-0 flex-1 overflow-y-auto px-4 pb-10 pt-6 sm:px-8" aria-label={t(`nav.${tab}`)}>
+        <main
+          id="main"
+          className="min-w-0 flex-1 overflow-y-auto px-4 pb-10 pt-6 sm:px-8"
+          aria-label={t(`nav.${tab}`)}
+        >
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: mode === 'reduced' ? 0 : 0.16 }}>
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: mode === 'reduced' ? 0 : 0.16 }}
+            >
               <View />
             </motion.div>
           </AnimatePresence>
@@ -88,8 +109,20 @@ function MainWindow() {
       <CommandPalette />
       <ShortcutsOverlay />
       <Rituals />
-      <GlassDialog open={captureOpen} onOpenChange={(o) => set({ captureOpen: o })} title={t('capture.placeholderShort')} hideTitle className="w-[min(640px,94vw)] !p-2">
-        <CaptureBar variant="overlay" autoFocus persistDraft onSaved={() => set({ captureOpen: false })} onClose={() => set({ captureOpen: false })} />
+      <GlassDialog
+        open={captureOpen}
+        onOpenChange={(o) => set({ captureOpen: o })}
+        title={t('capture.placeholderShort')}
+        hideTitle
+        className="w-[min(640px,94vw)] !p-2"
+      >
+        <CaptureBar
+          variant="overlay"
+          autoFocus
+          persistDraft
+          onSaved={() => set({ captureOpen: false })}
+          onClose={() => set({ captureOpen: false })}
+        />
       </GlassDialog>
       <Toaster />
       {!onboarded && <Onboarding />}

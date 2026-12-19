@@ -253,7 +253,10 @@ export function makeTask(partial: Partial<Task> & { title: string }, now = new D
   };
 }
 
-export function makeProject(partial: Partial<Project> & { title: string }, now = new Date()): Project {
+export function makeProject(
+  partial: Partial<Project> & { title: string },
+  now = new Date(),
+): Project {
   return {
     ...baseFields(now),
     goalId: null,
@@ -277,7 +280,13 @@ export function makeGoal(partial: Partial<Goal> & { title: string }, now = new D
 }
 
 export function makeHabit(partial: Partial<Habit> & { title: string }, now = new Date()): Habit {
-  return { ...baseFields(now), icon: 'drop', daysOfWeek: [0, 1, 2, 3, 4, 5, 6], log: [], ...partial };
+  return {
+    ...baseFields(now),
+    icon: 'drop',
+    daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+    log: [],
+    ...partial,
+  };
 }
 
 export const DEFAULT_DASHBOARD: DashboardWidgetConfig[] = [
@@ -324,7 +333,14 @@ export function defaultSettings(now = new Date()): Settings {
     nudges: true,
     launchAtStartup: true,
     islandEnabled: true,
-    blockedSites: ['youtube.com', 'twitter.com', 'x.com', 'instagram.com', 'reddit.com', 'tiktok.com'],
+    blockedSites: [
+      'youtube.com',
+      'twitter.com',
+      'x.com',
+      'instagram.com',
+      'reddit.com',
+      'tiktok.com',
+    ],
     blockedApps: [],
     dashboardLayout: DEFAULT_DASHBOARD,
     onboarded: false,

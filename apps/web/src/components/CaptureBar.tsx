@@ -3,7 +3,17 @@ import { AnimatePresence } from 'motion/react';
 import { parseCapture, type Chip as ParsedChip } from '@heuleum/core';
 import { useTranslation } from '@heuleum/i18n';
 import { Chip, IconButton, Kbd, cx } from '@heuleum/ui';
-import { CalendarDays, Clock, Flag, FolderClosed, Hash, Mic, Plus, Repeat, Square } from 'lucide-react';
+import {
+  CalendarDays,
+  Clock,
+  Flag,
+  FolderClosed,
+  Hash,
+  Mic,
+  Plus,
+  Repeat,
+  Square,
+} from 'lucide-react';
 import { captureTask } from '../state/actions';
 import { useApp } from '../state/store';
 import { describeRepeat, dayLabel, hhmm, minutesLabel } from '../lib/format';
@@ -20,7 +30,14 @@ interface Props {
   placeholder?: string;
 }
 
-const icons = { date: CalendarDays, duration: Clock, priority: Flag, tag: Hash, project: FolderClosed, recurrence: Repeat };
+const icons = {
+  date: CalendarDays,
+  duration: Clock,
+  priority: Flag,
+  tag: Hash,
+  project: FolderClosed,
+  recurrence: Repeat,
+};
 
 function chipLabel(c: ParsedChip, hasTime: boolean) {
   switch (c.kind) {
@@ -41,7 +58,15 @@ function chipLabel(c: ParsedChip, hasTime: boolean) {
   }
 }
 
-export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, projectId = null, persistDraft, placeholder }: Props) {
+export function CaptureBar({
+  variant = 'inline',
+  autoFocus,
+  onSaved,
+  onClose,
+  projectId = null,
+  persistDraft,
+  placeholder,
+}: Props) {
   const { t } = useTranslation();
   const draft = useApp((s) => s.captureDraft);
   const setUi = useApp((s) => s.set);
@@ -56,7 +81,10 @@ export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, pr
     if (autoFocus) requestAnimationFrame(() => input.current?.focus());
   }, [autoFocus]);
 
-  const parsed = useMemo(() => (value.trim() ? parseCapture(value, { ignore }) : null), [value, ignore]);
+  const parsed = useMemo(
+    () => (value.trim() ? parseCapture(value, { ignore }) : null),
+    [value, ignore],
+  );
 
   const save = async (openDetails: boolean) => {
     const res = await captureTask(value, ignore, projectId ? { projectId } : {});
@@ -70,14 +98,22 @@ export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, pr
   return (
     <div className={cx('w-full', variant === 'inline' && 'glass px-2 py-2', big && 'p-2')}>
       <div className="flex items-center gap-2">
-        <span className={cx('flex shrink-0 items-center justify-center rounded-pill bg-accent text-white', big ? 'ml-1 h-9 w-9' : 'ml-1 h-7 w-7')}>
+        <span
+          className={cx(
+            'flex shrink-0 items-center justify-center rounded-pill bg-accent text-white',
+            big ? 'ml-1 h-9 w-9' : 'ml-1 h-7 w-7',
+          )}
+        >
           <Plus size={big ? 20 : 16} />
         </span>
         <input
           ref={input}
           value={value}
           aria-label={t('capture.placeholderShort')}
-          placeholder={placeholder ?? (variant === 'compact' ? t('capture.placeholderShort') : t('capture.placeholder'))}
+          placeholder={
+            placeholder ??
+            (variant === 'compact' ? t('capture.placeholderShort') : t('capture.placeholder'))
+          }
           onChange={(e) => {
             setValue(e.target.value);
             if (!e.target.value) setIgnore([]);
@@ -93,7 +129,10 @@ export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, pr
               input.current?.blur();
             }
           }}
-          className={cx('min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-3', big ? 'h-12 text-[20px]' : 'h-9 text-[15px]')}
+          className={cx(
+            'min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-3',
+            big ? 'h-12 text-[20px]' : 'h-9 text-[15px]',
+          )}
         />
         <IconButton
           label={voice.recording ? t('capture.listening') : t('capture.voice')}
@@ -111,7 +150,13 @@ export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, pr
               return (
                 <Chip
                   key={c.key}
-                  tone={c.kind === 'date' || c.kind === 'duration' ? 'jade' : c.kind === 'tag' ? 'neutral' : 'accent'}
+                  tone={
+                    c.kind === 'date' || c.kind === 'duration'
+                      ? 'jade'
+                      : c.kind === 'tag'
+                        ? 'neutral'
+                        : 'accent'
+                  }
                   onRemove={() => setIgnore((x) => [...x, c.key])}
                   removeLabel={t('capture.removeChip', { text: c.text })}
                 >
@@ -125,7 +170,8 @@ export function CaptureBar({ variant = 'inline', autoFocus, onSaved, onClose, pr
       ) : null}
       {big && (
         <div className="flex items-center gap-2 px-3 pb-1 pt-2 text-[12px] text-fg-3">
-          <Kbd>Enter</Kbd> {t('common.save')} <Kbd>Shift+Enter</Kbd> {t('common.edit')} <Kbd>Esc</Kbd> {t('common.close')}
+          <Kbd>Enter</Kbd> {t('common.save')} <Kbd>Shift+Enter</Kbd> {t('common.edit')}{' '}
+          <Kbd>Esc</Kbd> {t('common.close')}
           {voice.error && <span className="ml-auto text-accent">{voice.error}</span>}
         </div>
       )}

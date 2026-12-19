@@ -46,7 +46,9 @@ export function groupToday(tasks: Task[], now = new Date()): TodayGroups {
     else if (d <= eod) groups.scheduled.push(t);
   }
   const byTime = (a: Task, b: Task) =>
-    (taskDay(a)?.getTime() ?? 0) - (taskDay(b)?.getTime() ?? 0) || a.priority - b.priority || a.order - b.order;
+    (taskDay(a)?.getTime() ?? 0) - (taskDay(b)?.getTime() ?? 0) ||
+    a.priority - b.priority ||
+    a.order - b.order;
   groups.overdue.sort(byTime);
   groups.scheduled.sort(byTime);
   groups.anytime.sort((a, b) => a.order - b.order || a.priority - b.priority);
@@ -65,7 +67,9 @@ export function tasksOnDay(tasks: Task[], day: Date): Task[] {
 export function eventsOnDay(events: CalendarEvent[], day: Date): CalendarEvent[] {
   const s = startOfDay(day).getTime();
   const e = endOfDay(day).getTime();
-  return events.filter((ev) => !ev.deletedAt && new Date(ev.start).getTime() <= e && new Date(ev.end).getTime() >= s);
+  return events.filter(
+    (ev) => !ev.deletedAt && new Date(ev.start).getTime() <= e && new Date(ev.end).getTime() >= s,
+  );
 }
 
 export function weekDays(anchor: Date, weekStartsOn: 0 | 1 = 1): Date[] {
@@ -109,8 +113,18 @@ export function projectProgress(project: Project, tasks: Task[]): ProjectProgres
   const done = own.filter((t) => t.status === 'done').length;
   const open = own
     .filter((t) => t.status !== 'done')
-    .sort((a, b) => a.priority - b.priority || (a.dueAt ?? '~').localeCompare(b.dueAt ?? '~') || a.order - b.order);
-  return { total: own.length, done, ratio: own.length ? done / own.length : 0, next: open[0] ?? null };
+    .sort(
+      (a, b) =>
+        a.priority - b.priority ||
+        (a.dueAt ?? '~').localeCompare(b.dueAt ?? '~') ||
+        a.order - b.order,
+    );
+  return {
+    total: own.length,
+    done,
+    ratio: own.length ? done / own.length : 0,
+    next: open[0] ?? null,
+  };
 }
 
 /** `[[Title]]` links inside markdown notes. */
@@ -144,7 +158,10 @@ export function searchTasks(tasks: Task[], query: string, limit = 20): Task[] {
       return { t, score: hits === terms.length ? hits + titleBonus : 0 };
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || (a.t.status === 'done' ? 1 : 0) - (b.t.status === 'done' ? 1 : 0))
+    .sort(
+      (a, b) =>
+        b.score - a.score || (a.t.status === 'done' ? 1 : 0) - (b.t.status === 'done' ? 1 : 0),
+    )
     .slice(0, limit)
     .map((x) => x.t);
 }

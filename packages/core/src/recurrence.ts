@@ -1,10 +1,11 @@
 import * as rrulePkg from 'rrule';
+import type { RRule as RRuleClass } from 'rrule';
 import type { Task } from './model';
 import { baseFields } from './model';
 import { AFTER_COMPLETION } from './parser/recurrence-phrases';
 
 // rrule ships CJS + ESM with differing shapes (Node vs bundler); normalise.
-type RRuleCtor = typeof import('rrule').RRule;
+type RRuleCtor = typeof RRuleClass;
 const rruleMod = rrulePkg as unknown as { RRule?: RRuleCtor; default?: { RRule: RRuleCtor } };
 const RRule = (rruleMod.RRule ?? rruleMod.default?.RRule) as RRuleCtor;
 
@@ -13,9 +14,25 @@ const RRule = (rruleMod.RRule ?? rruleMod.default?.RRule) as RRuleCtor;
  * time into a fake-UTC date, compute, and shift back.
  */
 const toFakeUtc = (d: Date) =>
-  new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()));
+  new Date(
+    Date.UTC(
+      d.getFullYear(),
+      d.getMonth(),
+      d.getDate(),
+      d.getHours(),
+      d.getMinutes(),
+      d.getSeconds(),
+    ),
+  );
 const fromFakeUtc = (d: Date) =>
-  new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
+  new Date(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate(),
+    d.getUTCHours(),
+    d.getUTCMinutes(),
+    d.getUTCSeconds(),
+  );
 
 export function isAfterCompletion(rule: string): boolean {
   return rule.includes(AFTER_COMPLETION);
@@ -74,7 +91,8 @@ export function nextRecurringInstance(task: Task, completedAt: Date): Task | nul
   if (!next) return null;
 
   const shift = next.getTime() - anchor.getTime();
-  const moveIso = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + shift).toISOString() : null);
+  const moveIso = (iso: string | null) =>
+    iso ? new Date(new Date(iso).getTime() + shift).toISOString() : null;
   return {
     ...task,
     ...baseFields(completedAt),

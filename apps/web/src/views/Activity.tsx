@@ -13,8 +13,13 @@ import { useState } from 'react';
 export function Activity() {
   const { t } = useTranslation();
   const actions = useApp((s) => s.mulActions);
-  const sorted = useMemo(() => [...actions].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 300), [actions]);
-  const todayCount = sorted.filter((a) => !a.undone && isSameDay(new Date(a.timestamp), new Date())).length;
+  const sorted = useMemo(
+    () => [...actions].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 300),
+    [actions],
+  );
+  const todayCount = sorted.filter(
+    (a) => !a.undone && isSameDay(new Date(a.timestamp), new Date()),
+  ).length;
   const { autopilot } = getServices();
   const [, force] = useState(0);
   const proposals = autopilot.proposals;
@@ -29,21 +34,45 @@ export function Activity() {
             <p className="text-[13px] text-fg-3">{t('mul.activityHint')}</p>
           </div>
         </div>
-        <Button variant="soft" size="sm" icon={<Undo2 size={15} />} disabled={!todayCount} onClick={() => void undoAllMulToday()}>
+        <Button
+          variant="soft"
+          size="sm"
+          icon={<Undo2 size={15} />}
+          disabled={!todayCount}
+          onClick={() => void undoAllMulToday()}
+        >
           {t('mul.undoAllToday')}
         </Button>
       </header>
 
       {proposals.length > 0 && (
         <section className="glass p-3">
-          <h2 className="mb-1 px-3 text-[13px] font-semibold uppercase tracking-wider text-accent">{t('mul.proposals')}</h2>
+          <h2 className="mb-1 px-3 text-[13px] font-semibold uppercase tracking-wider text-accent">
+            {t('mul.proposals')}
+          </h2>
           {proposals.map((p) => (
-            <div key={p.id} className="flex items-center gap-3 rounded-[14px] px-3 py-2 hover:bg-hover">
+            <div
+              key={p.id}
+              className="flex items-center gap-3 rounded-[14px] px-3 py-2 hover:bg-hover"
+            >
               <span className="flex-1 text-[14px]">{p.description}</span>
-              <Button size="sm" variant="jade" icon={<Check size={14} />} onClick={() => void autopilot.accept(p.id).then(() => force((x) => x + 1))}>
+              <Button
+                size="sm"
+                variant="jade"
+                icon={<Check size={14} />}
+                onClick={() => void autopilot.accept(p.id).then(() => force((x) => x + 1))}
+              >
                 {t('common.accept')}
               </Button>
-              <Button size="sm" variant="ghost" icon={<X size={14} />} onClick={() => { autopilot.dismiss(p.id); force((x) => x + 1); }}>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<X size={14} />}
+                onClick={() => {
+                  autopilot.dismiss(p.id);
+                  force((x) => x + 1);
+                }}
+              >
                 {t('common.dismiss')}
               </Button>
             </div>
@@ -57,15 +86,32 @@ export function Activity() {
         ) : (
           <AnimatePresence initial={false}>
             {sorted.map((a) => (
-              <motion.div key={a.id} layout {...listItem} className={cx('flex items-center gap-3 rounded-[14px] px-3 py-2.5 hover:bg-hover', a.undone && 'opacity-50')}>
+              <motion.div
+                key={a.id}
+                layout
+                {...listItem}
+                className={cx(
+                  'flex items-center gap-3 rounded-[14px] px-3 py-2.5 hover:bg-hover',
+                  a.undone && 'opacity-50',
+                )}
+              >
                 <span className="w-24 shrink-0 text-[12px] text-fg-3 tabular">
                   {dayLabel(a.timestamp)} {hhmm(a.timestamp)}
                 </span>
-                <span className={cx('min-w-0 flex-1 truncate text-[14px]', a.undone && 'line-through')}>{a.description}</span>
+                <span
+                  className={cx('min-w-0 flex-1 truncate text-[14px]', a.undone && 'line-through')}
+                >
+                  {a.description}
+                </span>
                 {a.undone ? (
                   <span className="text-[12px] text-fg-3">{t('mul.undone')}</span>
                 ) : (
-                  <Button size="sm" variant="ghost" icon={<Undo2 size={14} />} onClick={() => void undoMulAction(a)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Undo2 size={14} />}
+                    onClick={() => void undoMulAction(a)}
+                  >
                     {t('common.undo')}
                   </Button>
                 )}

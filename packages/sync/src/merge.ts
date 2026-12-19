@@ -13,7 +13,10 @@ export interface Versioned {
  * A field with no clock on one side loses to the side that has one. Tombstones are just the
  * `deletedAt` field, so a delete wins over older edits and loses to newer ones (undo/restore).
  */
-export function mergeRecords(local: Versioned | null, remote: Versioned): Versioned & { localWon: boolean } {
+export function mergeRecords(
+  local: Versioned | null,
+  remote: Versioned,
+): Versioned & { localWon: boolean } {
   if (!local) return { ...remote, localWon: false };
   const record: Record<string, unknown> = { ...local.record };
   const clocks: FieldClocks = { ...local.clocks };
@@ -33,7 +36,9 @@ export function mergeRecords(local: Versioned | null, remote: Versioned): Versio
   }
   record.createdAt = [local.record.createdAt, remote.record.createdAt].filter(Boolean).sort()[0];
   record.updatedAt = [local.record.updatedAt, remote.record.updatedAt].sort().reverse()[0];
-  record.version = Math.max(Number(local.record.version ?? 0), Number(remote.record.version ?? 0)) + (localWon ? 1 : 0);
+  record.version =
+    Math.max(Number(local.record.version ?? 0), Number(remote.record.version ?? 0)) +
+    (localWon ? 1 : 0);
   return { record, clocks, localWon };
 }
 

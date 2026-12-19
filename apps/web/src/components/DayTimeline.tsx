@@ -63,7 +63,15 @@ function layout(items: Item[]) {
   return out;
 }
 
-export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, pxPerHour = 56, interactive, compact, scrollToNow }: Props) {
+export function DayTimeline({
+  date = new Date(),
+  startHour = 6,
+  endHour = 24,
+  pxPerHour = 56,
+  interactive,
+  compact,
+  scrollToNow,
+}: Props) {
   const { t } = useTranslation();
   const tasks = useApp((s) => s.tasks);
   const events = useApp((s) => s.events);
@@ -83,7 +91,14 @@ export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, px
     const mins = (iso: string) => Math.round((new Date(iso).getTime() - sod) / 60_000);
     const ev: Item[] = eventsOnDay(events, date)
       .filter((e) => !e.allDay)
-      .map((e) => ({ id: e.id, kind: 'event', title: e.title, start: Math.max(0, mins(e.start)), end: Math.min(24 * 60, mins(e.end)), event: e }));
+      .map((e) => ({
+        id: e.id,
+        kind: 'event',
+        title: e.title,
+        start: Math.max(0, mins(e.start)),
+        end: Math.min(24 * 60, mins(e.end)),
+        event: e,
+      }));
     const tk: Item[] = tasksOnDay(tasks, date)
       .filter((x) => x.scheduledStart && x.scheduledEnd)
       .map((x) => ({
@@ -115,8 +130,14 @@ export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, px
   const body = (
     <div className="relative" style={{ height }}>
       {Array.from({ length: endHour - startHour }, (_, i) => (
-        <div key={i} className="absolute left-0 right-0 flex items-start" style={{ top: i * pxPerHour }}>
-          <span className="w-11 shrink-0 -translate-y-2 pr-2 text-right text-[11px] text-fg-3 tabular">{String(startHour + i).padStart(2, '0')}:00</span>
+        <div
+          key={i}
+          className="absolute left-0 right-0 flex items-start"
+          style={{ top: i * pxPerHour }}
+        >
+          <span className="w-11 shrink-0 -translate-y-2 pr-2 text-right text-[11px] text-fg-3 tabular">
+            {String(startHour + i).padStart(2, '0')}:00
+          </span>
           <span className="h-px flex-1 bg-hairline" />
         </div>
       ))}
@@ -124,10 +145,22 @@ export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, px
         {items
           .filter((it) => it.end > startHour * 60 && it.start < endHour * 60)
           .map((it) => (
-            <Block key={it.id} item={it} ppm={ppm} startHour={startHour} interactive={interactive && it.kind === 'task'} compact={compact} onOpen={() => it.task && openTask(it.task.id)} label={t('dashboard.now')} />
+            <Block
+              key={it.id}
+              item={it}
+              ppm={ppm}
+              startHour={startHour}
+              interactive={interactive && it.kind === 'task'}
+              compact={compact}
+              onOpen={() => it.task && openTask(it.task.id)}
+              label={t('dashboard.now')}
+            />
           ))}
         {showNow && (
-          <div className="pointer-events-none absolute left-[-6px] right-0 z-20 flex items-center" style={{ top: (nowMin - startHour * 60) * ppm }}>
+          <div
+            className="pointer-events-none absolute left-[-6px] right-0 z-20 flex items-center"
+            style={{ top: (nowMin - startHour * 60) * ppm }}
+          >
             <span className="h-2.5 w-2.5 rounded-pill bg-accent shadow-[0_0_12px_var(--heu-accent)]" />
             <span className="h-[2px] flex-1 bg-accent" />
           </div>
@@ -141,7 +174,10 @@ export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, px
       {allDay.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5 pl-12">
           {allDay.map((e) => (
-            <span key={e.id} className="rounded-pill bg-jade-soft px-2.5 py-0.5 text-[12px] text-jade-strong">
+            <span
+              key={e.id}
+              className="rounded-pill bg-jade-soft px-2.5 py-0.5 text-[12px] text-jade-strong"
+            >
               {e.title}
             </span>
           ))}
@@ -149,7 +185,17 @@ export function DayTimeline({ date = new Date(), startHour = 6, endHour = 24, px
       )}
       <div ref={scroller} className="heu-scroll min-h-0 flex-1 pt-2">
         {interactive ? (
-          <DropZone id={`timeline:${format(date, 'yyyy-MM-dd')}`} data={{ kind: 'timeline', date: startOfDay(date).toISOString(), startHour, pxPerMinute: ppm, snap: SNAP }} className="data-[over]:rounded-[14px] data-[over]:bg-accent-soft/40">
+          <DropZone
+            id={`timeline:${format(date, 'yyyy-MM-dd')}`}
+            data={{
+              kind: 'timeline',
+              date: startOfDay(date).toISOString(),
+              startHour,
+              pxPerMinute: ppm,
+              snap: SNAP,
+            }}
+            className="data-[over]:rounded-[14px] data-[over]:bg-accent-soft/40"
+          >
             {body}
           </DropZone>
         ) : (
@@ -176,7 +222,9 @@ function Block({
   onOpen: () => void;
   label: string;
 }) {
-  const [drag, setDrag] = useState<{ mode: 'move' | 'resize'; y0: number; dy: number } | null>(null);
+  const [drag, setDrag] = useState<{ mode: 'move' | 'resize'; y0: number; dy: number } | null>(
+    null,
+  );
   const dyMin = drag ? Math.round(drag.dy / ppm / SNAP) * SNAP : 0;
   const start = item.start + (drag?.mode === 'move' ? dyMin : 0);
   const end = item.end + dyMin;
@@ -191,7 +239,8 @@ function Block({
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setDrag({ mode, y0: e.clientY, dy: 0 });
   };
-  const onPointerMove = (e: React.PointerEvent) => drag && setDrag({ ...drag, dy: e.clientY - drag.y0 });
+  const onPointerMove = (e: React.PointerEvent) =>
+    drag && setDrag({ ...drag, dy: e.clientY - drag.y0 });
   const onPointerUp = async () => {
     if (!drag) return;
     const d = dyMin;
@@ -242,7 +291,9 @@ function Block({
         height: h,
         left: `calc(${(item.col / item.cols) * 100}% + 2px)`,
         width: `calc(${100 / item.cols}% - 4px)`,
-        background: isEvent ? undefined : `color-mix(in oklab, ${color} 18%, var(--heu-glass-strong))`,
+        background: isEvent
+          ? undefined
+          : `color-mix(in oklab, ${color} 18%, var(--heu-glass-strong))`,
         borderLeft: isEvent ? undefined : `3px solid ${color}`,
       }}
     >
@@ -255,7 +306,13 @@ function Block({
           {hhmm(sod.getTime() + start * 60_000)}–{hhmm(sod.getTime() + end * 60_000)}
         </div>
       )}
-      {interactive && <div onPointerDown={onPointerDown('resize')} className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize" aria-hidden />}
+      {interactive && (
+        <div
+          onPointerDown={onPointerDown('resize')}
+          className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize"
+          aria-hidden
+        />
+      )}
     </motion.div>
   );
 }

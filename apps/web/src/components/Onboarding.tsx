@@ -36,14 +36,23 @@ export function Onboarding() {
         >
           {step === 0 && (
             <div className="flex flex-col items-center gap-6 py-6 text-center">
-              <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.1 }}>
+              <motion.div
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.1 }}
+              >
                 <LogoMark size={88} />
               </motion.div>
               <div>
                 <h1 className="text-[34px] font-bold tracking-[-0.03em]">Heuleum</h1>
                 <p className="mt-1 text-[17px] text-fg-2">{t('onboarding.welcome')}</p>
               </div>
-              <Button variant="primary" size="lg" icon={<ArrowRight size={18} />} onClick={() => setStep(1)}>
+              <Button
+                variant="primary"
+                size="lg"
+                icon={<ArrowRight size={18} />}
+                onClick={() => setStep(1)}
+              >
                 {t('onboarding.start')}
               </Button>
             </div>
@@ -75,7 +84,10 @@ export function Onboarding() {
                   label="theme"
                   value={settings.theme}
                   onChange={(v) => void updateSettings({ theme: v })}
-                  options={(['system', 'light', 'dark'] as const).map((v) => ({ value: v, label: t(`settings.themes.${v}`) }))}
+                  options={(['system', 'light', 'dark'] as const).map((v) => ({
+                    value: v,
+                    label: t(`settings.themes.${v}`),
+                  }))}
                 />
               </Field>
               <Field label={t('settings.motion')}>
@@ -118,7 +130,11 @@ export function Onboarding() {
                 </Button>
               )}
               <Row label={t('settings.timeBlocking')} hint={t('settings.timeBlockingHint')}>
-                <Switch checked={settings.timeBlocking} onChange={(v) => void updateSettings({ timeBlocking: v })} label={t('settings.timeBlocking')} />
+                <Switch
+                  checked={settings.timeBlocking}
+                  onChange={(v) => void updateSettings({ timeBlocking: v })}
+                  label={t('settings.timeBlocking')}
+                />
               </Row>
               {isTauri && (
                 <Row label={t('settings.launchAtStartup')}>
@@ -133,7 +149,7 @@ export function Onboarding() {
                 </Row>
               )}
               <Row label={t('onboarding.samples')}>
-                <Switch checked={samples} onChange={setSamples} label="samples" />
+                <Switch checked={samples} onChange={setSamples} label={t('onboarding.samples')} />
               </Row>
               <div className="flex justify-between">
                 <Button variant="ghost" onClick={() => setStep(2)}>
@@ -147,7 +163,14 @@ export function Onboarding() {
           )}
           <div className="flex justify-center gap-1.5" aria-hidden>
             {[0, 1, 2, 3].map((i) => (
-              <span key={i} className={i === step ? 'h-1.5 w-5 rounded-pill bg-accent' : 'h-1.5 w-1.5 rounded-pill bg-hairline'} />
+              <span
+                key={i}
+                className={
+                  i === step
+                    ? 'h-1.5 w-5 rounded-pill bg-accent'
+                    : 'h-1.5 w-1.5 rounded-pill bg-hairline'
+                }
+              />
             ))}
           </div>
         </motion.div>
@@ -165,7 +188,15 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Row({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div>

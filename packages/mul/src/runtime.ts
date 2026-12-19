@@ -58,7 +58,11 @@ export const MODELS: Record<MulModelSize, ModelInfo> = {
   light: {
     size: 'light',
     label: 'Qwen2.5 1.5B Instruct',
-    gguf: { repo: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF', file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1_120_000_000 },
+    gguf: {
+      repo: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF',
+      file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
+      bytes: 1_120_000_000,
+    },
     webllm: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
     ollama: 'qwen2.5:1.5b',
     approxDownload: '≈1.1 GB',
@@ -66,7 +70,11 @@ export const MODELS: Record<MulModelSize, ModelInfo> = {
   default: {
     size: 'default',
     label: 'Qwen2.5 3B Instruct',
-    gguf: { repo: 'Qwen/Qwen2.5-3B-Instruct-GGUF', file: 'qwen2.5-3b-instruct-q4_k_m.gguf', bytes: 2_100_000_000 },
+    gguf: {
+      repo: 'Qwen/Qwen2.5-3B-Instruct-GGUF',
+      file: 'qwen2.5-3b-instruct-q4_k_m.gguf',
+      bytes: 2_100_000_000,
+    },
     webllm: 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
     ollama: 'qwen2.5:3b',
     approxDownload: '≈2 GB',
@@ -74,14 +82,19 @@ export const MODELS: Record<MulModelSize, ModelInfo> = {
   smart: {
     size: 'smart',
     label: 'Qwen2.5 7B Instruct',
-    gguf: { repo: 'Qwen/Qwen2.5-7B-Instruct-GGUF', file: 'qwen2.5-7b-instruct-q4_k_m.gguf', bytes: 4_680_000_000 },
+    gguf: {
+      repo: 'Qwen/Qwen2.5-7B-Instruct-GGUF',
+      file: 'qwen2.5-7b-instruct-q4_k_m.gguf',
+      bytes: 4_680_000_000,
+    },
     webllm: 'Qwen2.5-7B-Instruct-q4f16_1-MLC',
     ollama: 'qwen2.5:7b',
     approxDownload: '≈4.7 GB',
   },
 };
 
-const isLoopback = (url: string) => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(url);
+const isLoopback = (url: string) =>
+  /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(url);
 
 /** llama.cpp server and Ollama both expose `/v1/chat/completions`. */
 export class OpenAiCompatRuntime implements LlmRuntime {
@@ -98,7 +111,9 @@ export class OpenAiCompatRuntime implements LlmRuntime {
 
   async available() {
     try {
-      const r = await this.fetchImpl(`${this.baseUrl}/models`, { signal: AbortSignal.timeout(1500) });
+      const r = await this.fetchImpl(`${this.baseUrl}/models`, {
+        signal: AbortSignal.timeout(1500),
+      });
       return r.ok;
     } catch {
       return false;
@@ -151,18 +166,30 @@ export class OpenAiCompatRuntime implements LlmRuntime {
       return { content, toolCalls: [] };
     }
 
-    const json = (await res.json()) as { choices: { message: { content: string | null; tool_calls?: ToolCall[] } }[] };
+    const json = (await res.json()) as {
+      choices: { message: { content: string | null; tool_calls?: ToolCall[] } }[];
+    };
     const msg = json.choices[0]?.message;
     return { content: msg?.content ?? '', toolCalls: msg?.tool_calls ?? [] };
   }
 }
 
 export function ollamaRuntime(size: MulModelSize, fetchImpl?: typeof fetch) {
-  return new OpenAiCompatRuntime('ollama', 'http://127.0.0.1:11434/v1', MODELS[size].ollama, fetchImpl);
+  return new OpenAiCompatRuntime(
+    'ollama',
+    'http://127.0.0.1:11434/v1',
+    MODELS[size].ollama,
+    fetchImpl,
+  );
 }
 
 export function llamaCppRuntime(port: number, size: MulModelSize, fetchImpl?: typeof fetch) {
-  return new OpenAiCompatRuntime('llama.cpp', `http://127.0.0.1:${port}/v1`, MODELS[size].gguf.file, fetchImpl);
+  return new OpenAiCompatRuntime(
+    'llama.cpp',
+    `http://127.0.0.1:${port}/v1`,
+    MODELS[size].gguf.file,
+    fetchImpl,
+  );
 }
 
 export interface DownloadProgress {
@@ -189,7 +216,10 @@ export class WebLlmRuntime implements LlmRuntime {
    */
   constructor(
     private readonly size: MulModelSize,
-    private readonly createEngine?: (modelId: string, onProgress: (r: { progress: number; text: string }) => void) => Promise<unknown>,
+    private readonly createEngine?: (
+      modelId: string,
+      onProgress: (r: { progress: number; text: string }) => void,
+    ) => Promise<unknown>,
   ) {}
 
   static hasWebGpu() {
@@ -208,10 +238,14 @@ export class WebLlmRuntime implements LlmRuntime {
   /** Starts (or resumes) the download. The browser cache makes resuming after a pause cheap. */
   load(onProgress?: (p: DownloadProgress) => void): Promise<WebLlmEngine> {
     this.engine ??= (async () => {
-      const report = (r: { progress: number; text: string }) => onProgress?.({ progress: r.progress, text: r.text });
-      if (this.createEngine) return (await this.createEngine(MODELS[this.size].webllm, report)) as WebLlmEngine;
+      const report = (r: { progress: number; text: string }) =>
+        onProgress?.({ progress: r.progress, text: r.text });
+      if (this.createEngine)
+        return (await this.createEngine(MODELS[this.size].webllm, report)) as WebLlmEngine;
       const webllm = await import('@mlc-ai/web-llm');
-      const engine = await webllm.CreateMLCEngine(MODELS[this.size].webllm, { initProgressCallback: report });
+      const engine = await webllm.CreateMLCEngine(MODELS[this.size].webllm, {
+        initProgressCallback: report,
+      });
       return engine as unknown as WebLlmEngine;
     })();
     this.engine.catch(() => (this.engine = null));

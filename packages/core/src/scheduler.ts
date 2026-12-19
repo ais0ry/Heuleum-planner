@@ -137,7 +137,8 @@ export function schedule(input: ScheduleInput): ScheduleResult {
   for (const t of input.tasks) {
     const duration = Math.max(5, t.estimateMinutes ?? input.defaultEstimateMinutes) * MIN;
     let slot: Interval | null = null;
-    if (t.priority <= 2 && energy.length) slot = findSlot(free, duration, granularity, energy, t.deadline);
+    if (t.priority <= 2 && energy.length)
+      slot = findSlot(free, duration, granularity, energy, t.deadline);
     slot ??= findSlot(free, duration, granularity, undefined, t.deadline);
 
     if (!slot) {
@@ -194,7 +195,11 @@ export function dayLoad(
   const plannedMinutes = tasks
     .filter((t) => t.status !== 'done')
     .reduce((s, t) => s + (t.estimateMinutes ?? defaultEstimate), 0);
-  return { plannedMinutes, capacityMinutes, ratio: capacityMinutes ? plannedMinutes / capacityMinutes : plannedMinutes ? 2 : 0 };
+  return {
+    plannedMinutes,
+    capacityMinutes,
+    ratio: capacityMinutes ? plannedMinutes / capacityMinutes : plannedMinutes ? 2 : 0,
+  };
 }
 
 /** Free blocks of at least `minMinutes` — used by Mul's day summary ("free 14:00–16:00"). */

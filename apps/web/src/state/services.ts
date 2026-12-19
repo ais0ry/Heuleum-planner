@@ -1,7 +1,13 @@
 /** App-wide singletons: storage, repo, Mul. Created once at boot. */
-import { defaultSettings, SETTINGS_ID, type Language, type MulModelSize, type Settings } from '@heuleum/core';
+import {
+  defaultSettings,
+  SETTINGS_ID,
+  type Language,
+  type MulModelSize,
+  type Settings,
+} from '@heuleum/core';
 import { Repo, type Storage } from '@heuleum/storage';
-import { Autopilot, Planner, MulTools, type LlmRuntime } from '@heuleum/mul';
+import { Autopilot, Planner, type MulTools, type LlmRuntime } from '@heuleum/mul';
 import { resolveLanguage } from '@heuleum/i18n';
 import { bus, platform } from '../platform';
 
@@ -44,7 +50,13 @@ export async function initServices(storage: Storage = platform.createStorage()):
   let runtime: LlmRuntime | null = null;
   let lang: Language = resolveLanguage(settings.language);
   const autopilot = new Autopilot(repo, settings.autopilot);
-  const planner = new Planner(repo, autopilot, getSettings, () => runtime, () => lang);
+  const planner = new Planner(
+    repo,
+    autopilot,
+    getSettings,
+    () => runtime,
+    () => lang,
+  );
 
   // Keep autopilot level / language in step with settings.
   repo.subscribe(async (c) => {

@@ -5,7 +5,10 @@ const META_FIELDS = new Set(['id', 'createdAt', 'updatedAt', 'version']);
 
 export const recordKey = (type: EntityType, id: string) => `${type}:${id}`;
 
-function changedFields(before: Record<string, unknown> | undefined, after: Record<string, unknown>): string[] {
+function changedFields(
+  before: Record<string, unknown> | undefined,
+  after: Record<string, unknown>,
+): string[] {
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after)]);
   return [...keys].filter(
     (k) => !META_FIELDS.has(k) && JSON.stringify(before?.[k]) !== JSON.stringify(after[k]),
@@ -47,11 +50,17 @@ export class Repo {
   }
 
   /** Insert or replace whole records. */
-  async putMany<T extends EntityType>(type: T, records: EntityMap[T][], origin: ChangeOrigin = 'local') {
+  async putMany<T extends EntityType>(
+    type: T,
+    records: EntityMap[T][],
+    origin: ChangeOrigin = 'local',
+  ) {
     if (!records.length) return [];
     const nowIso = this.now().toISOString();
     const existing = new Map(
-      (await Promise.all(records.map((r) => this.storage.get(type, r.id)))).filter(Boolean).map((r) => [r!.id, r!]),
+      (await Promise.all(records.map((r) => this.storage.get(type, r.id))))
+        .filter(Boolean)
+        .map((r) => [r!.id, r!]),
     );
     const keys = records.map((r) => recordKey(type, r.id));
     const clockMap = new Map((await this.storage.getClocks(keys)).map((c) => [c.key, c.clocks]));

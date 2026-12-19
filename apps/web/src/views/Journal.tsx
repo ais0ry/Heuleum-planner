@@ -30,10 +30,15 @@ export function Journal() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return journal.filter((j) => j.body.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+    return journal
+      .filter((j) => j.body.toLowerCase().includes(q))
+      .sort((a, b) => b.date.localeCompare(a.date));
   }, [journal, query]);
 
-  const recent = [...journal].filter((j) => j.body.trim()).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
+  const recent = [...journal]
+    .filter((j) => j.body.trim())
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 30);
   const d = new Date(`${date}T00:00:00`);
 
   return (
@@ -41,10 +46,25 @@ export function Journal() {
       <aside className="glass heu-scroll flex flex-col gap-2 p-3">
         <label className="flex h-9 items-center gap-2 rounded-pill bg-hover px-3">
           <Search size={14} className="text-fg-3" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('journal.search')} className="min-w-0 flex-1 bg-transparent text-[13px] outline-none" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('journal.search')}
+            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+          />
         </label>
         {(query ? results : recent).map((j) => (
-          <button key={j.id} onClick={() => { setDate(j.date); setQuery(''); }} className={cx('rounded-[14px] px-3 py-2 text-left', j.date === date ? 'bg-accent-soft' : 'hover:bg-hover')}>
+          <button
+            key={j.id}
+            onClick={() => {
+              setDate(j.date);
+              setQuery('');
+            }}
+            className={cx(
+              'rounded-[14px] px-3 py-2 text-left',
+              j.date === date ? 'bg-accent-soft' : 'hover:bg-hover',
+            )}
+          >
             <div className="flex items-center justify-between text-[12px] text-fg-3">
               <span>{fmt(new Date(`${j.date}T00:00:00`), 'EEE d MMM')}</span>
               <span>{j.mood}</span>
@@ -52,33 +72,54 @@ export function Journal() {
             <p className="line-clamp-2 text-[13px] text-fg-2">{j.body}</p>
           </button>
         ))}
-        {query && results.length === 0 && <p className="px-3 text-[13px] text-fg-3">{t('journal.noResults')}</p>}
+        {query && results.length === 0 && (
+          <p className="px-3 text-[13px] text-fg-3">{t('journal.noResults')}</p>
+        )}
       </aside>
       <section className="glass flex min-h-0 flex-col p-6">
         <div className="mb-1 flex items-center gap-2">
-          <IconButton label={t('common.back')} onClick={() => setDate(format(addDays(d, -1), 'yyyy-MM-dd'))}>
+          <IconButton
+            label={t('common.back')}
+            onClick={() => setDate(format(addDays(d, -1), 'yyyy-MM-dd'))}
+          >
             <ChevronLeft size={18} />
           </IconButton>
-          <h1 className="flex-1 text-center text-[22px] font-bold tracking-tight">{fmt(d, 'EEEE, d MMMM')}</h1>
-          <IconButton label={t('common.next')} onClick={() => setDate(format(addDays(d, 1), 'yyyy-MM-dd'))}>
+          <h1 className="flex-1 text-center text-[22px] font-bold tracking-tight">
+            {fmt(d, 'EEEE, d MMMM')}
+          </h1>
+          <IconButton
+            label={t('common.next')}
+            onClick={() => setDate(format(addDays(d, 1), 'yyyy-MM-dd'))}
+          >
             <ChevronRight size={18} />
           </IconButton>
         </div>
-        <p className="mb-4 text-center text-[15px] text-accent">{getServices().planner.journalPrompt()}</p>
-        <div className="mb-3 flex justify-center gap-1" role="radiogroup" aria-label={t('journal.mood')}>
+        <p className="mb-4 text-center text-[15px] text-accent">
+          {getServices().planner.journalPrompt()}
+        </p>
+        <div
+          className="mb-3 flex justify-center gap-1"
+          role="radiogroup"
+          aria-label={t('journal.mood')}
+        >
           {MOODS.map((m) => (
             <button
               key={m}
               role="radio"
               aria-checked={entry?.mood === m}
               onClick={() => void saveJournal(date, { mood: entry?.mood === m ? null : m, body })}
-              className={cx('h-9 w-9 rounded-pill text-[18px] transition-transform hover:scale-110', entry?.mood === m && 'bg-accent-soft ring-2 ring-accent/40')}
+              className={cx(
+                'h-9 w-9 rounded-pill text-[18px] transition-transform hover:scale-110',
+                entry?.mood === m && 'bg-accent-soft ring-2 ring-accent/40',
+              )}
             >
               {m}
             </button>
           ))}
         </div>
-        {!body && !entry && <EmptyState kind="moon" title={t('journal.emptyTitle')} hint={t('journal.emptyHint')} />}
+        {!body && !entry && (
+          <EmptyState kind="moon" title={t('journal.emptyTitle')} hint={t('journal.emptyHint')} />
+        )}
         <textarea
           value={body}
           onChange={(e) => onChange(e.target.value)}

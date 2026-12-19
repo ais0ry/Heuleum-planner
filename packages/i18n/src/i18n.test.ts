@@ -21,7 +21,14 @@ describe('translations', () => {
     const flat = keys(ru).length;
     expect(flat).toBeGreaterThan(0);
     const raw = JSON.stringify(ru);
-    for (const base of ['planned', 'rolled', 'undoneCount', 'splitDone', 'importDone', 'mulUnderstood']) {
+    for (const base of [
+      'planned',
+      'rolled',
+      'undoneCount',
+      'splitDone',
+      'importDone',
+      'mulUnderstood',
+    ]) {
       for (const f of ['one', 'few', 'many', 'other']) expect(raw).toContain(`"${base}_${f}"`);
     }
   });

@@ -19,7 +19,9 @@
   --heu-radius-lg: 28px;
   --heu-pill: 999px;
 
-  --heu-font: 'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --heu-font:
+    'Inter Variable', 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
   --heu-font-ko: 'Pretendard Variable', Pretendard, 'Inter Variable', system-ui, sans-serif;
 
   --heu-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -37,7 +39,8 @@
   --heu-glass-strong: rgb(255 255 255 / 0.88);
   --heu-glass-border: rgb(255 255 255 / 0.55);
   --heu-hairline: rgb(11 11 15 / 0.08);
-  --heu-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 20px 50px -20px rgb(30 10 40 / 0.25),
+  --heu-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset, 0 20px 50px -20px rgb(30 10 40 / 0.25),
     0 2px 8px -2px rgb(30 10 40 / 0.08);
   --heu-hover: rgb(11 11 15 / 0.05);
 }
@@ -52,7 +55,8 @@
   --heu-glass-strong: rgb(24 24 30 / 0.92);
   --heu-glass-border: rgb(255 255 255 / 0.08);
   --heu-hairline: rgb(255 255 255 / 0.07);
-  --heu-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.7),
+  --heu-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.7),
     0 2px 10px -2px rgb(0 0 0 / 0.4);
   --heu-hover: rgb(255 255 255 / 0.06);
 }
@@ -170,7 +174,11 @@ select {
   animation: heu-drift-b 44s ease-in-out infinite alternate;
 }
 .heu-flow > i {
-  background: radial-gradient(circle, color-mix(in oklab, var(--heu-accent) 60%, var(--heu-jade)) 0%, transparent 60%);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--heu-accent) 60%, var(--heu-jade)) 0%,
+    transparent 60%
+  );
   top: 30%;
   left: 35%;
   width: 40vmax;

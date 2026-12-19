@@ -39,49 +39,112 @@ export function Week() {
           <IconButton label={t('week.next')} onClick={() => setOffset(offset + 1)}>
             <ChevronRight size={18} />
           </IconButton>
-          <Button size="sm" variant="soft" icon={<Sparkles size={15} />} onClick={planWeek} className="ml-2">
+          <Button
+            size="sm"
+            variant="soft"
+            icon={<Sparkles size={15} />}
+            onClick={planWeek}
+            className="ml-2"
+          >
             {t('week.planWithMul')}
           </Button>
         </div>
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-x-auto sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {days.map((d) => {
-          const dayTasks = tasksOnDay(tasks, d).sort((a, b) => (a.scheduledStart ?? a.dueAt ?? '').localeCompare(b.scheduledStart ?? b.dueAt ?? '') || a.order - b.order);
+          const dayTasks = tasksOnDay(tasks, d).sort(
+            (a, b) =>
+              (a.scheduledStart ?? a.dueAt ?? '').localeCompare(
+                b.scheduledStart ?? b.dueAt ?? '',
+              ) || a.order - b.order,
+          );
           const dayEvents = eventsOnDay(events, d);
           const load = dayLoad(
             d,
             dayTasks,
-            dayEvents.filter((e) => !e.allDay).map((e) => ({ start: +new Date(e.start), end: +new Date(e.end) })),
+            dayEvents
+              .filter((e) => !e.allDay)
+              .map((e) => ({ start: +new Date(e.start), end: +new Date(e.end) })),
             settings.workdayStart,
             settings.workdayEnd,
             settings.defaultEstimateMinutes,
           );
           const today = isSameDay(d, new Date());
           return (
-            <DropZone key={d.toISOString()} id={`day:${format(d, 'yyyy-MM-dd')}`} data={{ kind: 'day', date: startOfDay(d).toISOString() }} className="min-h-[200px]">
+            <DropZone
+              key={d.toISOString()}
+              id={`day:${format(d, 'yyyy-MM-dd')}`}
+              data={{ kind: 'day', date: startOfDay(d).toISOString() }}
+              className="min-h-[200px]"
+            >
               {(over) => (
-                <section className={cx('glass flex h-full min-h-0 flex-col p-3 transition-shadow', today && 'ring-2 ring-accent/40', over && 'ring-2 ring-accent')}>
+                <section
+                  className={cx(
+                    'glass flex h-full min-h-0 flex-col p-3 transition-shadow',
+                    today && 'ring-2 ring-accent/40',
+                    over && 'ring-2 ring-accent',
+                  )}
+                >
                   <div className="mb-2 flex items-baseline justify-between">
-                    <span className={cx('text-[15px] font-semibold', today && 'text-accent')}>{fmt(d, 'EEE')}</span>
+                    <span className={cx('text-[15px] font-semibold', today && 'text-accent')}>
+                      {fmt(d, 'EEE')}
+                    </span>
                     <span className="text-[13px] text-fg-3 tabular">{fmt(d, 'd')}</span>
                   </div>
                   <div className="mb-3">
-                    <ProgressPill value={Math.min(1, load.ratio)} tone={load.ratio > 1 ? 'accent' : 'jade'} label={load.plannedMinutes ? t('week.load', { planned: minutesLabel(load.plannedMinutes), free: minutesLabel(load.capacityMinutes) }) : t('week.loadFree', { free: minutesLabel(load.capacityMinutes) })} />
-                    <p className={cx('mt-1 text-[11px] tabular', load.ratio > 1 ? 'text-accent' : 'text-fg-3')}>
-                      {load.ratio > 1 ? t('week.over') : load.plannedMinutes ? t('week.load', { planned: minutesLabel(load.plannedMinutes), free: minutesLabel(load.capacityMinutes) }) : t('week.loadFree', { free: minutesLabel(load.capacityMinutes) })}
+                    <ProgressPill
+                      value={Math.min(1, load.ratio)}
+                      tone={load.ratio > 1 ? 'accent' : 'jade'}
+                      label={
+                        load.plannedMinutes
+                          ? t('week.load', {
+                              planned: minutesLabel(load.plannedMinutes),
+                              free: minutesLabel(load.capacityMinutes),
+                            })
+                          : t('week.loadFree', { free: minutesLabel(load.capacityMinutes) })
+                      }
+                    />
+                    <p
+                      className={cx(
+                        'mt-1 text-[11px] tabular',
+                        load.ratio > 1 ? 'text-accent' : 'text-fg-3',
+                      )}
+                    >
+                      {load.ratio > 1
+                        ? t('week.over')
+                        : load.plannedMinutes
+                          ? t('week.load', {
+                              planned: minutesLabel(load.plannedMinutes),
+                              free: minutesLabel(load.capacityMinutes),
+                            })
+                          : t('week.loadFree', { free: minutesLabel(load.capacityMinutes) })}
                     </p>
                   </div>
                   {dayEvents.length > 0 && (
                     <div className="mb-2 flex flex-col gap-1">
                       {dayEvents.map((e) => (
-                        <div key={e.id} className="truncate rounded-[10px] bg-hover px-2 py-1 text-[12px] text-fg-2">
-                          <span className="tabular text-fg-3">{e.allDay ? t('calendar.allDay') : hhmm(e.start)}</span> {e.title}
+                        <div
+                          key={e.id}
+                          className="truncate rounded-[10px] bg-hover px-2 py-1 text-[12px] text-fg-2"
+                        >
+                          <span className="tabular text-fg-3">
+                            {e.allDay ? t('calendar.allDay') : hhmm(e.start)}
+                          </span>{' '}
+                          {e.title}
                         </div>
                       ))}
                     </div>
                   )}
                   <div className="heu-scroll -mx-1 min-h-0 flex-1">
-                    {dayTasks.length ? <SortableTasks id={`week-${format(d, 'yyyy-MM-dd')}`} tasks={dayTasks} compact /> : <p className="px-2 py-3 text-[12px] text-fg-3">{t('week.emptyDay')}</p>}
+                    {dayTasks.length ? (
+                      <SortableTasks
+                        id={`week-${format(d, 'yyyy-MM-dd')}`}
+                        tasks={dayTasks}
+                        compact
+                      />
+                    ) : (
+                      <p className="px-2 py-3 text-[12px] text-fg-3">{t('week.emptyDay')}</p>
+                    )}
                   </div>
                   <QuickAdd day={d} />
                 </section>

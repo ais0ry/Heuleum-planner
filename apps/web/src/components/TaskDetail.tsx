@@ -7,7 +7,13 @@ import { Button, IconButton, TaskCheck, cx } from '@heuleum/ui';
 import { Link2, Scissors, Timer, Trash2, X, Eye, PencilLine } from 'lucide-react';
 import { format } from 'date-fns';
 import { useApp } from '../state/store';
-import { addSubtask, deleteTasks, splitWithMul, toggleComplete, updateTask } from '../state/actions';
+import {
+  addSubtask,
+  deleteTasks,
+  splitWithMul,
+  toggleComplete,
+  updateTask,
+} from '../state/actions';
 import { startFocus } from '../lib/focus';
 import { TaskRow } from './TaskRow';
 
@@ -19,7 +25,8 @@ const REPEATS: { key: string; rule: string | null }[] = [
   { key: 'monthly', rule: 'FREQ=MONTHLY' },
 ];
 
-const toLocalInput = (iso: string | null) => (iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : '');
+const toLocalInput = (iso: string | null) =>
+  iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : '';
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
 
 export function TaskDetail() {
@@ -48,7 +55,13 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
   const { t } = useTranslation();
   const projects = useApp((s) => s.projects);
   const allTasks = useApp((s) => s.tasks);
-  const subtasks = useMemo(() => allTasks.filter((x) => x.parentTaskId === task.id && !x.deletedAt).sort((a, b) => a.order - b.order), [allTasks, task.id]);
+  const subtasks = useMemo(
+    () =>
+      allTasks
+        .filter((x) => x.parentTaskId === task.id && !x.deletedAt)
+        .sort((a, b) => a.order - b.order),
+    [allTasks, task.id],
+  );
   const [title, setTitle] = useState(task.title);
   const [notes, setNotes] = useState(task.notes);
   const [preview, setPreview] = useState(Boolean(task.notes));
@@ -67,13 +80,22 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
   return (
     <>
       <div className="flex items-center gap-3 p-5 pb-3">
-        <TaskCheck checked={task.status === 'done'} onChange={() => void toggleComplete(task.id)} label={t('task.complete')} priority={task.priority} />
+        <TaskCheck
+          checked={task.status === 'done'}
+          onChange={() => void toggleComplete(task.id)}
+          label={t('task.complete')}
+          priority={task.priority}
+        />
         <input
           id="task-title-input"
           value={title}
           aria-label={t('task.title')}
           onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => title.trim() && title !== task.title && void updateTask(task.id, { title: title.trim() })}
+          onBlur={() =>
+            title.trim() &&
+            title !== task.title &&
+            void updateTask(task.id, { title: title.trim() })
+          }
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           className="min-w-0 flex-1 bg-transparent text-[22px] font-semibold tracking-tight outline-none"
         />
@@ -90,7 +112,14 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
               <button
                 key={p}
                 onClick={() => void updateTask(task.id, { priority: p })}
-                className={cx('h-8 rounded-pill px-3 text-[13px] font-semibold transition-colors', task.priority === p ? (p === 1 ? 'bg-accent text-white' : 'bg-accent-soft text-accent') : 'bg-hover text-fg-3 hover:text-fg-2')}
+                className={cx(
+                  'h-8 rounded-pill px-3 text-[13px] font-semibold transition-colors',
+                  task.priority === p
+                    ? p === 1
+                      ? 'bg-accent text-white'
+                      : 'bg-accent-soft text-accent'
+                    : 'bg-hover text-fg-3 hover:text-fg-2',
+                )}
               >
                 P{p}
               </button>
@@ -116,7 +145,11 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
                 step={5}
                 value={task.estimateMinutes ?? ''}
                 placeholder="—"
-                onChange={(e) => void updateTask(task.id, { estimateMinutes: e.target.value ? Number(e.target.value) : null })}
+                onChange={(e) =>
+                  void updateTask(task.id, {
+                    estimateMinutes: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
                 className="h-9 w-full rounded-[12px] bg-hover px-2.5 text-[13px] tabular outline-none"
                 aria-label={t('task.estimate')}
               />
@@ -130,7 +163,13 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
               onChange={(e) => {
                 const start = fromLocalInput(e.target.value);
                 const len = (task.estimateMinutes ?? 30) * 60_000;
-                void updateTask(task.id, { scheduledStart: start, scheduledEnd: start ? new Date(new Date(start).getTime() + len).toISOString() : null, scheduledByMul: false });
+                void updateTask(task.id, {
+                  scheduledStart: start,
+                  scheduledEnd: start
+                    ? new Date(new Date(start).getTime() + len).toISOString()
+                    : null,
+                  scheduledByMul: false,
+                });
               }}
               className="h-9 w-full rounded-[12px] bg-hover px-2.5 text-[13px] outline-none"
               aria-label={t('task.scheduled')}
@@ -138,8 +177,16 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
           </Field>
           <Field label={t('task.repeat')}>
             <select
-              value={REPEATS.find((r) => r.rule === task.recurrenceRule)?.key ?? (task.recurrenceRule ? 'custom' : 'none')}
-              onChange={(e) => void updateTask(task.id, { recurrenceRule: REPEATS.find((r) => r.key === e.target.value)?.rule ?? task.recurrenceRule })}
+              value={
+                REPEATS.find((r) => r.rule === task.recurrenceRule)?.key ??
+                (task.recurrenceRule ? 'custom' : 'none')
+              }
+              onChange={(e) =>
+                void updateTask(task.id, {
+                  recurrenceRule:
+                    REPEATS.find((r) => r.key === e.target.value)?.rule ?? task.recurrenceRule,
+                })
+              }
               className="h-9 w-full rounded-[12px] bg-hover px-2 text-[13px] outline-none"
               aria-label={t('task.repeat')}
             >
@@ -148,7 +195,9 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
                   {t(`task.repeatOptions.${r.key}`)}
                 </option>
               ))}
-              {task.recurrenceRule && !REPEATS.some((r) => r.rule === task.recurrenceRule) && <option value="custom">{t('task.repeatOptions.custom')}</option>}
+              {task.recurrenceRule && !REPEATS.some((r) => r.rule === task.recurrenceRule) && (
+                <option value="custom">{t('task.repeatOptions.custom')}</option>
+              )}
             </select>
           </Field>
         </div>
@@ -175,7 +224,18 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
               value={tags}
               placeholder="#uni #health"
               onChange={(e) => setTags(e.target.value)}
-              onBlur={() => void updateTask(task.id, { tags: [...new Set(tags.split(/[\s,]+/).map((x) => x.replace(/^#/, '').toLowerCase()).filter(Boolean))] })}
+              onBlur={() =>
+                void updateTask(task.id, {
+                  tags: [
+                    ...new Set(
+                      tags
+                        .split(/[\s,]+/)
+                        .map((x) => x.replace(/^#/, '').toLowerCase())
+                        .filter(Boolean),
+                    ),
+                  ],
+                })
+              }
               className="h-9 w-full rounded-[12px] bg-hover px-2.5 text-[13px] outline-none"
             />
           </Field>
@@ -185,13 +245,20 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
         <Field
           label={t('task.notes')}
           extra={
-            <IconButton size="sm" label={preview ? t('common.edit') : t('common.show')} onClick={() => setPreview(!preview)}>
+            <IconButton
+              size="sm"
+              label={preview ? t('common.edit') : t('common.show')}
+              onClick={() => setPreview(!preview)}
+            >
               {preview ? <PencilLine size={14} /> : <Eye size={14} />}
             </IconButton>
           }
         >
           {preview && notes ? (
-            <div className="markdown min-h-[80px] cursor-text rounded-[14px] bg-hover px-3 py-2 text-[14px]" onDoubleClick={() => setPreview(false)}>
+            <div
+              className="markdown min-h-[80px] cursor-text rounded-[14px] bg-hover px-3 py-2 text-[14px]"
+              onDoubleClick={() => setPreview(false)}
+            >
               <Markdown
                 components={{
                   p: ({ children }) => <p>{linkify(children)}</p>,
@@ -221,8 +288,12 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
                   key={l.label}
                   onClick={() => {
                     const target = l.target!;
-                    if (target.type === 'task') useApp.getState().set({ detailTaskId: target.item.id });
-                    else useApp.getState().set({ tab: 'projects', projectId: target.item.id, detailTaskId: null });
+                    if (target.type === 'task')
+                      useApp.getState().set({ detailTaskId: target.item.id });
+                    else
+                      useApp
+                        .getState()
+                        .set({ tab: 'projects', projectId: target.item.id, detailTaskId: null });
                   }}
                   className="inline-flex h-7 items-center gap-1 rounded-pill bg-accent-soft px-2.5 text-[12px] font-medium text-accent"
                 >
@@ -260,18 +331,33 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
         <Field label={t('task.checklist')}>
           <div className="flex flex-col gap-1">
             {task.checklist.map((c) => (
-              <label key={c.id} className="group flex items-center gap-2.5 rounded-[12px] px-2 py-1 hover:bg-hover">
+              <label
+                key={c.id}
+                className="group flex items-center gap-2.5 rounded-[12px] px-2 py-1 hover:bg-hover"
+              >
                 <input
                   type="checkbox"
                   checked={c.done}
-                  onChange={() => void updateTask(task.id, { checklist: task.checklist.map((x) => (x.id === c.id ? { ...x, done: !x.done } : x)) })}
+                  onChange={() =>
+                    void updateTask(task.id, {
+                      checklist: task.checklist.map((x) =>
+                        x.id === c.id ? { ...x, done: !x.done } : x,
+                      ),
+                    })
+                  }
                   className="h-4 w-4 accent-[var(--heu-jade)]"
                 />
-                <span className={cx('flex-1 text-[14px]', c.done && 'text-fg-3 line-through')}>{c.text}</span>
+                <span className={cx('flex-1 text-[14px]', c.done && 'text-fg-3 line-through')}>
+                  {c.text}
+                </span>
                 <button
                   aria-label={t('common.delete')}
                   className="opacity-0 group-hover:opacity-60"
-                  onClick={() => void updateTask(task.id, { checklist: task.checklist.filter((x) => x.id !== c.id) })}
+                  onClick={() =>
+                    void updateTask(task.id, {
+                      checklist: task.checklist.filter((x) => x.id !== c.id),
+                    })
+                  }
                 >
                   <X size={12} />
                 </button>
@@ -282,7 +368,9 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
               onChange={(e) => setItem(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && item.trim()) {
-                  void updateTask(task.id, { checklist: [...task.checklist, { id: newId(), text: item.trim(), done: false }] });
+                  void updateTask(task.id, {
+                    checklist: [...task.checklist, { id: newId(), text: item.trim(), done: false }],
+                  });
                   setItem('');
                 }
               }}
@@ -295,10 +383,20 @@ function Detail({ task, onClose }: { task: Task; onClose: () => void }) {
       </div>
 
       <div className="flex items-center gap-2 border-t border-hairline p-4">
-        <Button size="sm" variant="soft" icon={<Timer size={15} />} onClick={() => void startFocus({ taskId: task.id })}>
+        <Button
+          size="sm"
+          variant="soft"
+          icon={<Timer size={15} />}
+          onClick={() => void startFocus({ taskId: task.id })}
+        >
           {t('task.focus')}
         </Button>
-        <Button size="sm" variant="ghost" icon={<Scissors size={15} />} onClick={() => void splitWithMul(task.id)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<Scissors size={15} />}
+          onClick={() => void splitWithMul(task.id)}
+        >
           {t('task.split')}
         </Button>
         <div className="flex-1" />
@@ -328,11 +426,21 @@ function linkify(children: React.ReactNode): React.ReactNode {
   return children;
 }
 
-function Field({ label, children, extra }: { label: string; children: React.ReactNode; extra?: React.ReactNode }) {
+function Field({
+  label,
+  children,
+  extra,
+}: {
+  label: string;
+  children: React.ReactNode;
+  extra?: React.ReactNode;
+}) {
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-fg-3">
+          {label}
+        </span>
         {extra}
       </div>
       {children}

@@ -15,7 +15,10 @@ import { isTauri, platform, secrets } from '../platform';
 import { buildIcsEvent, parseIcs } from './ics';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
-const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/tasks.readonly'].join(' ');
+const GOOGLE_SCOPES = [
+  'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/tasks.readonly',
+].join(' ');
 export const googleConfigured = Boolean(GOOGLE_CLIENT_ID);
 
 // ---------- HTTP (Tauri plugin bypasses CORS for CalDAV) ----------
@@ -29,11 +32,16 @@ async function http(url: string, init: RequestInit): Promise<Response> {
 
 // ---------- PKCE helpers ----------
 const b64url = (buf: ArrayBuffer | Uint8Array) =>
-  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 
 async function pkce() {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const challenge = b64url(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)),
+  );
   return { verifier, challenge };
 }
 
@@ -50,8 +58,16 @@ async function exchange(body: Record<string, string>): Promise<GoogleTokens> {
     body: new URLSearchParams({ client_id: GOOGLE_CLIENT_ID!, ...body }),
   });
   if (!res.ok) throw new Error(`Google token error ${res.status}`);
-  const json = (await res.json()) as { access_token: string; refresh_token?: string; expires_in: number };
-  return { access_token: json.access_token, refresh_token: json.refresh_token, expires_at: Date.now() + json.expires_in * 1000 - 60_000 };
+  const json = (await res.json()) as {
+    access_token: string;
+    refresh_token?: string;
+    expires_in: number;
+  };
+  return {
+    access_token: json.access_token,
+    refresh_token: json.refresh_token,
+    expires_at: Date.now() + json.expires_in * 1000 - 60_000,
+  };
 }
 
 /** Start Google sign-in. On desktop resolves when done; on web redirects and finishes in `completeGoogleRedirect`. */
@@ -76,7 +92,12 @@ export async function connectGoogle(): Promise<CalendarAccount | null> {
     const redirect = `http://127.0.0.1:${port}`;
     await platform.openExternal(`https://accounts.google.com/o/oauth2/v2/auth?${params(redirect)}`);
     const code = await invoke<string>('oauth_loopback_wait');
-    const tokens = await exchange({ code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect });
+    const tokens = await exchange({
+      code,
+      code_verifier: verifier,
+      grant_type: 'authorization_code',
+      redirect_uri: redirect,
+    });
     return saveGoogleAccount(tokens);
   }
   const redirect = `${location.origin}/?oauth=google`;
@@ -92,7 +113,12 @@ export async function completeGoogleRedirect(): Promise<boolean> {
   const verifier = sessionStorage.getItem('heuleum.pkce');
   history.replaceState(null, '', '/');
   if (!code || !verifier) return false;
-  const tokens = await exchange({ code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: `${location.origin}/?oauth=google` });
+  const tokens = await exchange({
+    code,
+    code_verifier: verifier,
+    grant_type: 'authorization_code',
+    redirect_uri: `${location.origin}/?oauth=google`,
+  });
   sessionStorage.removeItem('heuleum.pkce');
   await saveGoogleAccount(tokens);
   return true;
@@ -101,7 +127,13 @@ export async function completeGoogleRedirect(): Promise<boolean> {
 async function saveGoogleAccount(tokens: GoogleTokens) {
   const { repo } = getServices();
   const existing = useApp.getState().calendarAccounts?.find((a) => a.provider === 'google');
-  const account: CalendarAccount = existing ?? { ...baseFields(), provider: 'google', label: 'Google', credentialRef: '', writeCalendarId: null };
+  const account: CalendarAccount = existing ?? {
+    ...baseFields(),
+    provider: 'google',
+    label: 'Google',
+    credentialRef: '',
+    writeCalendarId: null,
+  };
   account.credentialRef = `google:${account.id}`;
   await secrets.set(account.credentialRef, JSON.stringify(tokens));
   await repo.put('calendarAccount', account);
@@ -114,18 +146,29 @@ async function googleToken(account: CalendarAccount): Promise<string> {
   if (!raw) throw new Error('NOT_CONNECTED');
   let tokens = JSON.parse(raw) as GoogleTokens;
   if (Date.now() > tokens.expires_at && tokens.refresh_token) {
-    const fresh = await exchange({ refresh_token: tokens.refresh_token, grant_type: 'refresh_token' });
+    const fresh = await exchange({
+      refresh_token: tokens.refresh_token,
+      grant_type: 'refresh_token',
+    });
     tokens = { ...fresh, refresh_token: fresh.refresh_token ?? tokens.refresh_token };
     await secrets.set(account.credentialRef, JSON.stringify(tokens));
   }
   return tokens.access_token;
 }
 
-export async function googleApi<T>(account: CalendarAccount, path: string, init: RequestInit = {}): Promise<T> {
+export async function googleApi<T>(
+  account: CalendarAccount,
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
   const token = await googleToken(account);
   const res = await fetch(`https://www.googleapis.com${path}`, {
     ...init,
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+      ...(init.headers ?? {}),
+    },
   });
   if (!res.ok) throw new Error(`Google API ${res.status}`);
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
@@ -139,12 +182,27 @@ interface GEvent {
   end: { dateTime?: string; date?: string };
 }
 
-async function syncGoogle(account: CalendarAccount, from: Date, to: Date): Promise<CalendarEvent[]> {
-  const list = await googleApi<{ items: { id: string; selected?: boolean; summary: string; accessRole: string }[] }>(account, '/calendar/v3/users/me/calendarList');
+async function syncGoogle(
+  account: CalendarAccount,
+  from: Date,
+  to: Date,
+): Promise<CalendarEvent[]> {
+  const list = await googleApi<{
+    items: { id: string; selected?: boolean; summary: string; accessRole: string }[];
+  }>(account, '/calendar/v3/users/me/calendarList');
   const out: CalendarEvent[] = [];
   for (const cal of list.items.filter((c) => c.selected !== false)) {
-    const q = new URLSearchParams({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '500' });
-    const res = await googleApi<{ items: GEvent[] }>(account, `/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?${q}`);
+    const q = new URLSearchParams({
+      timeMin: from.toISOString(),
+      timeMax: to.toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '500',
+    });
+    const res = await googleApi<{ items: GEvent[] }>(
+      account,
+      `/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?${q}`,
+    );
     for (const e of res.items) {
       if (e.status === 'cancelled') continue;
       const allDay = !e.start.dateTime;
@@ -170,17 +228,31 @@ async function syncGoogle(account: CalendarAccount, from: Date, to: Date): Promi
 export async function pushBlocksToGoogle(account: CalendarAccount, tasks: Task[]) {
   let calId = account.writeCalendarId;
   if (!calId) {
-    const cal = await googleApi<{ id: string }>(account, '/calendar/v3/calendars', { method: 'POST', body: JSON.stringify({ summary: 'Heuleum' }) });
+    const cal = await googleApi<{ id: string }>(account, '/calendar/v3/calendars', {
+      method: 'POST',
+      body: JSON.stringify({ summary: 'Heuleum' }),
+    });
     calId = cal.id;
     await getServices().repo.update('calendarAccount', account.id, { writeCalendarId: calId });
   }
   for (const t of tasks.filter((x) => x.scheduledStart && x.scheduledEnd && x.status !== 'done')) {
     const id = t.id.replace(/-/g, '').toLowerCase(); // Google ids: base32hex chars
-    const body = JSON.stringify({ id, summary: t.title, start: { dateTime: t.scheduledStart }, end: { dateTime: t.scheduledEnd } });
+    const body = JSON.stringify({
+      id,
+      summary: t.title,
+      start: { dateTime: t.scheduledStart },
+      end: { dateTime: t.scheduledEnd },
+    });
     try {
-      await googleApi(account, `/calendar/v3/calendars/${encodeURIComponent(calId)}/events/${id}`, { method: 'PUT', body });
+      await googleApi(account, `/calendar/v3/calendars/${encodeURIComponent(calId)}/events/${id}`, {
+        method: 'PUT',
+        body,
+      });
     } catch {
-      await googleApi(account, `/calendar/v3/calendars/${encodeURIComponent(calId)}/events`, { method: 'POST', body }).catch(() => {});
+      await googleApi(account, `/calendar/v3/calendars/${encodeURIComponent(calId)}/events`, {
+        method: 'POST',
+        body,
+      }).catch(() => {});
     }
   }
 }
@@ -191,7 +263,13 @@ export async function connectApple(appleId: string, appPassword: string): Promis
   const auth = `Basic ${btoa(`${appleId}:${appPassword}`)}`;
   const home = await discoverCalDavHome('https://caldav.icloud.com', auth);
   const { repo } = getServices();
-  const account: CalendarAccount = { ...baseFields(), provider: 'apple', label: appleId, credentialRef: '', writeCalendarId: null };
+  const account: CalendarAccount = {
+    ...baseFields(),
+    provider: 'apple',
+    label: appleId,
+    credentialRef: '',
+    writeCalendarId: null,
+  };
   account.credentialRef = `apple:${account.id}`;
   await secrets.set(account.credentialRef, JSON.stringify({ auth, home }));
   await repo.put('calendarAccount', account);
@@ -199,15 +277,22 @@ export async function connectApple(appleId: string, appPassword: string): Promis
   return account;
 }
 
-const PROPFIND = (props: string) => `<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>${props}</d:prop></d:propfind>`;
+const PROPFIND = (props: string) =>
+  `<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop>${props}</d:prop></d:propfind>`;
 
 async function dav(url: string, method: string, auth: string, body: string, depth = '0') {
-  const res = await http(url, { method, headers: { authorization: auth, depth, 'content-type': 'application/xml; charset=utf-8' }, body });
+  const res = await http(url, {
+    method,
+    headers: { authorization: auth, depth, 'content-type': 'application/xml; charset=utf-8' },
+    body,
+  });
   if (!res.ok && res.status !== 207) throw new Error(`CalDAV ${res.status}`);
   return new DOMParser().parseFromString(await res.text(), 'application/xml');
 }
 
-const hrefIn = (doc: Document, tag: string) => doc.getElementsByTagNameNS('DAV:', tag)[0]?.getElementsByTagNameNS('DAV:', 'href')[0]?.textContent ?? null;
+const hrefIn = (doc: Document, tag: string) =>
+  doc.getElementsByTagNameNS('DAV:', tag)[0]?.getElementsByTagNameNS('DAV:', 'href')[0]
+    ?.textContent ?? null;
 
 async function discoverCalDavHome(base: string, auth: string): Promise<string> {
   const p = await dav(`${base}/`, 'PROPFIND', auth, PROPFIND('<d:current-user-principal/>'));
@@ -215,7 +300,9 @@ async function discoverCalDavHome(base: string, auth: string): Promise<string> {
   if (!principal) throw new Error('CalDAV principal not found');
   const principalUrl = new URL(principal, base).toString();
   const h = await dav(principalUrl, 'PROPFIND', auth, PROPFIND('<c:calendar-home-set/>'));
-  const home = h.getElementsByTagNameNS('urn:ietf:params:xml:ns:caldav', 'calendar-home-set')[0]?.getElementsByTagNameNS('DAV:', 'href')[0]?.textContent;
+  const home = h
+    .getElementsByTagNameNS('urn:ietf:params:xml:ns:caldav', 'calendar-home-set')[0]
+    ?.getElementsByTagNameNS('DAV:', 'href')[0]?.textContent;
   if (!home) throw new Error('CalDAV home not found');
   return new URL(home, principalUrl).toString();
 }
@@ -224,16 +311,32 @@ async function syncApple(account: CalendarAccount, from: Date, to: Date): Promis
   const raw = await secrets.get(account.credentialRef);
   if (!raw) return [];
   const { auth, home } = JSON.parse(raw) as { auth: string; home: string };
-  const list = await dav(home, 'PROPFIND', auth, PROPFIND('<d:displayname/><d:resourcetype/>'), '1');
+  const list = await dav(
+    home,
+    'PROPFIND',
+    auth,
+    PROPFIND('<d:displayname/><d:resourcetype/>'),
+    '1',
+  );
   const calendars = [...list.getElementsByTagNameNS('DAV:', 'response')]
     .filter((r) => r.getElementsByTagNameNS('urn:ietf:params:xml:ns:caldav', 'calendar').length)
-    .map((r) => ({ href: new URL(r.getElementsByTagNameNS('DAV:', 'href')[0]!.textContent!, home).toString(), name: r.getElementsByTagNameNS('DAV:', 'displayname')[0]?.textContent ?? '' }));
-  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    .map((r) => ({
+      href: new URL(r.getElementsByTagNameNS('DAV:', 'href')[0]!.textContent!, home).toString(),
+      name: r.getElementsByTagNameNS('DAV:', 'displayname')[0]?.textContent ?? '',
+    }));
+  const fmt = (d: Date) =>
+    d
+      .toISOString()
+      .replace(/[-:]/g, '')
+      .replace(/\.\d{3}/, '');
   const out: CalendarEvent[] = [];
   for (const cal of calendars) {
     const report = `<?xml version="1.0"?><c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="${fmt(from)}" end="${fmt(to)}"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>`;
     const doc = await dav(cal.href, 'REPORT', auth, report, '1');
-    for (const node of doc.getElementsByTagNameNS('urn:ietf:params:xml:ns:caldav', 'calendar-data')) {
+    for (const node of doc.getElementsByTagNameNS(
+      'urn:ietf:params:xml:ns:caldav',
+      'calendar-data',
+    )) {
       for (const e of parseIcs(node.textContent ?? '')) {
         if (e.type !== 'VEVENT' || !e.start) continue;
         out.push({
@@ -269,15 +372,29 @@ export async function pushBlocksToApple(account: CalendarAccount, tasks: Task[])
     await http(`${calUrl}${t.id}.ics`, {
       method: 'PUT',
       headers: { authorization: auth, 'content-type': 'text/calendar; charset=utf-8' },
-      body: buildIcsEvent({ uid: t.id, summary: t.title, start: new Date(t.scheduledStart!), end: new Date(t.scheduledEnd!) }),
+      body: buildIcsEvent({
+        uid: t.id,
+        summary: t.title,
+        start: new Date(t.scheduledStart!),
+        end: new Date(t.scheduledEnd!),
+      }),
     }).catch(() => {});
   }
 }
 
 // ---------- Orchestration ----------
 /** Same event on two devices → same record id, so synced copies merge instead of duplicating. */
-export async function stableId(provider: string, calendarId: string, externalId: string): Promise<string> {
-  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${provider}|${calendarId}|${externalId}`)));
+export async function stableId(
+  provider: string,
+  calendarId: string,
+  externalId: string,
+): Promise<string> {
+  const h = new Uint8Array(
+    await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${provider}|${calendarId}|${externalId}`),
+    ),
+  );
   const hex = [...h.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
@@ -289,11 +406,16 @@ export async function syncCalendars(): Promise<number> {
   if (!accounts.length) return 0;
   const from = addDays(startOfDay(new Date()), -7);
   const to = addDays(startOfDay(new Date()), 35);
-  const existing = new Map((await repo.list('calendarEvent', { includeDeleted: true })).map((e) => [e.id, e]));
+  const existing = new Map(
+    (await repo.list('calendarEvent', { includeDeleted: true })).map((e) => [e.id, e]),
+  );
   let count = 0;
   for (const account of accounts) {
     try {
-      const fresh = account.provider === 'google' ? await syncGoogle(account, from, to) : await syncApple(account, from, to);
+      const fresh =
+        account.provider === 'google'
+          ? await syncGoogle(account, from, to)
+          : await syncApple(account, from, to);
       const keep = new Set<string>();
       const writes: CalendarEvent[] = [];
       for (const e of fresh) {
@@ -301,7 +423,15 @@ export async function syncCalendars(): Promise<number> {
         keep.add(id);
         const old = existing.get(id);
         const next: CalendarEvent = old
-          ? { ...old, title: e.title, start: e.start, end: e.end, allDay: e.allDay, readOnly: e.readOnly, deletedAt: null }
+          ? {
+              ...old,
+              title: e.title,
+              start: e.start,
+              end: e.end,
+              allDay: e.allDay,
+              readOnly: e.readOnly,
+              deletedAt: null,
+            }
           : { ...e, id };
         if (!old || JSON.stringify(old) !== JSON.stringify(next)) writes.push(next);
       }
@@ -310,7 +440,13 @@ export async function syncCalendars(): Promise<number> {
       const calendars = new Set(fresh.map((e) => e.calendarId));
       for (const old of existing.values()) {
         const inWindow = new Date(old.start) >= from && new Date(old.start) <= to;
-        if (!old.deletedAt && old.provider === account.provider && calendars.has(old.calendarId) && inWindow && !keep.has(old.id)) {
+        if (
+          !old.deletedAt &&
+          old.provider === account.provider &&
+          calendars.has(old.calendarId) &&
+          inWindow &&
+          !keep.has(old.id)
+        ) {
           await repo.remove('calendarEvent', old.id, 'remote');
         }
       }
@@ -332,6 +468,7 @@ export async function disconnectCalendar(account: CalendarAccount) {
   await secrets.set(account.credentialRef, null);
   await repo.remove('calendarAccount', account.id);
   const events = await repo.list('calendarEvent');
-  for (const e of events.filter((x) => x.provider === account.provider && !x.createdByHeuleum)) await repo.remove('calendarEvent', e.id, 'remote');
+  for (const e of events.filter((x) => x.provider === account.provider && !x.createdByHeuleum))
+    await repo.remove('calendarEvent', e.id, 'remote');
   await useApp.getState().reload('calendarAccount');
 }

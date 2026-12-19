@@ -15,7 +15,14 @@ export interface KoDateMatch {
 
 const WEEKDAYS: Record<string, number> = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
 
-const RELATIVE_DAYS: Record<string, number> = { 오늘: 0, 금일: 0, 내일: 1, 낼: 1, 모레: 2, 글피: 3 };
+const RELATIVE_DAYS: Record<string, number> = {
+  오늘: 0,
+  금일: 0,
+  내일: 1,
+  낼: 1,
+  모레: 2,
+  글피: 3,
+};
 
 interface Part {
   index: number;
@@ -126,8 +133,10 @@ export function parseKoreanDate(text: string, now: Date): KoDateMatch | null {
   for (const p of parts) {
     const last = groups[groups.length - 1];
     const prev = last?.[last.length - 1];
-    if (last && prev && p.index >= prev.end && /^\s*$/.test(text.slice(prev.end, p.index))) last.push(p);
-    else if (last && prev && p.index < prev.end) continue; // overlapping, keep first
+    if (last && prev && p.index >= prev.end && /^\s*$/.test(text.slice(prev.end, p.index)))
+      last.push(p);
+    else if (last && prev && p.index < prev.end)
+      continue; // overlapping, keep first
     else groups.push([p]);
   }
   const best = groups.sort((a, b) => b.length - a.length)[0]!;

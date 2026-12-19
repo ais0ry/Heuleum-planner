@@ -59,9 +59,14 @@ export class Autopilot {
     if (after.deletedAt && !before?.deletedAt) throw new MulGuardError('Mul never deletes.');
     if (change.entityType === 'calendarEvent') {
       const ev = (change.before ?? change.after) as EntityMap['calendarEvent'];
-      if (change.before && !ev.createdByHeuleum) throw new MulGuardError('Mul only edits events it created.');
+      if (change.before && !ev.createdByHeuleum)
+        throw new MulGuardError('Mul only edits events it created.');
     }
-    if (change.entityType === 'mulAction' || change.entityType === 'settings' || change.entityType === 'calendarAccount') {
+    if (
+      change.entityType === 'mulAction' ||
+      change.entityType === 'settings' ||
+      change.entityType === 'calendarAccount'
+    ) {
       throw new MulGuardError(`Mul cannot change ${change.entityType}.`);
     }
   }
@@ -115,7 +120,15 @@ export class Autopilot {
     if (i < 0) return [];
     const [p] = this.proposals.splice(i, 1);
     return this.commit(
-      [{ type: p!.type, description: p!.description, entityType: p!.entityType, before: p!.before as never, after: p!.after as never }],
+      [
+        {
+          type: p!.type,
+          description: p!.description,
+          entityType: p!.entityType,
+          before: p!.before as never,
+          after: p!.after as never,
+        },
+      ],
       newId(),
     );
   }
@@ -144,28 +157,39 @@ export class Autopilot {
         for (const k of Object.keys({ ...before, ...after })) {
           if (['updatedAt', 'version', 'createdAt'].includes(k)) continue;
           const mulChanged = JSON.stringify(before[k]) !== JSON.stringify(after[k]);
-          const userKept = JSON.stringify((current as unknown as Record<string, unknown>)[k]) === JSON.stringify(after[k]);
+          const userKept =
+            JSON.stringify((current as unknown as Record<string, unknown>)[k]) ===
+            JSON.stringify(after[k]);
           if (mulChanged && userKept) patch[k] = before[k];
         }
-        if (Object.keys(patch).length) await this.repo.update(action.entityType, action.entityId, patch as never, 'local');
+        if (Object.keys(patch).length)
+          await this.repo.update(action.entityType, action.entityId, patch as never, 'local');
       }
     }
     await this.repo.update('mulAction', actionId, { undone: true }, 'local');
   }
 
   async undoBatch(batchId: string) {
-    const actions = (await this.repo.list('mulAction')).filter((a) => a.batchId === batchId && !a.undone);
-    for (const a of actions.sort((x, y) => y.timestamp.localeCompare(x.timestamp))) await this.undo(a.id);
+    const actions = (await this.repo.list('mulAction')).filter(
+      (a) => a.batchId === batchId && !a.undone,
+    );
+    for (const a of actions.sort((x, y) => y.timestamp.localeCompare(x.timestamp)))
+      await this.undo(a.id);
   }
 
   async undoAllToday() {
     const sod = startOfDay(this.now()).toISOString();
-    const actions = (await this.repo.list('mulAction')).filter((a) => a.timestamp >= sod && !a.undone);
-    for (const a of actions.sort((x, y) => y.timestamp.localeCompare(x.timestamp))) await this.undo(a.id);
+    const actions = (await this.repo.list('mulAction')).filter(
+      (a) => a.timestamp >= sod && !a.undone,
+    );
+    for (const a of actions.sort((x, y) => y.timestamp.localeCompare(x.timestamp)))
+      await this.undo(a.id);
     return actions.length;
   }
 
   async activity(limit = 200) {
-    return (await this.repo.list('mulAction')).sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, limit);
+    return (await this.repo.list('mulAction'))
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+      .slice(0, limit);
   }
 }

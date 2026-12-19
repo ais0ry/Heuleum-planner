@@ -12,10 +12,16 @@ export const LANGUAGES: { code: Lang; label: string }[] = [
   { code: 'ko', label: '한국어' },
 ];
 
-export const resources = { en: { translation: en }, ru: { translation: ru }, ko: { translation: ko } } as const;
+export const resources = {
+  en: { translation: en },
+  ru: { translation: ru },
+  ko: { translation: ko },
+} as const;
 
 /** Pick the UI language from the OS/browser preferences. */
-export function detectLanguage(prefs: readonly string[] = typeof navigator !== 'undefined' ? navigator.languages : []): Lang {
+export function detectLanguage(
+  prefs: readonly string[] = typeof navigator !== 'undefined' ? navigator.languages : [],
+): Lang {
   for (const p of prefs) {
     const base = p.toLowerCase().split('-')[0];
     if (base === 'ru' || base === 'ko' || base === 'en') return base;

@@ -23,7 +23,9 @@ export default defineConfig({
           navigateFallback: '/index.html',
           runtimeCaching: [
             {
-              urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/.*\.(js|wasm|woff2)$/.test(url.pathname),
+              urlPattern: ({ url }) =>
+                url.origin === self.location.origin &&
+                /\/assets\/.*\.(js|wasm|woff2)$/.test(url.pathname),
               handler: 'CacheFirst',
               options: { cacheName: 'heuleum-lazy', expiration: { maxEntries: 200 } },
             },
@@ -38,7 +40,12 @@ export default defineConfig({
           display: 'standalone',
           icons: [
             { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+            {
+              src: '/icons/icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
           ],
         },
       }),

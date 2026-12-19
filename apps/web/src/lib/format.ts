@@ -40,7 +40,9 @@ export function minutesLabel(min: number): string {
   if (min < 60) return i18next.t('common.minutes', { count: min });
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return m ? `${i18next.t('common.hours', { count: h })} ${i18next.t('common.minutes', { count: m })}` : i18next.t('common.hours', { count: h });
+  return m
+    ? `${i18next.t('common.hours', { count: h })} ${i18next.t('common.minutes', { count: m })}`
+    : i18next.t('common.hours', { count: h });
 }
 
 export function clock(ms: number): string {

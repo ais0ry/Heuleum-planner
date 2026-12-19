@@ -40,7 +40,9 @@ describe.each(adapters)('%s storage', (_name, make) => {
     await s.setMeta('x', { y: 1 });
     await s.putClocks([{ key: 'task:1', clocks: { title: 'h1' } }]);
     expect(await s.getMeta('x')).toEqual({ y: 1 });
-    expect(await s.getClocks(['task:1', 'task:2'])).toEqual([{ key: 'task:1', clocks: { title: 'h1' } }]);
+    expect(await s.getClocks(['task:1', 'task:2'])).toEqual([
+      { key: 'task:1', clocks: { title: 'h1' } },
+    ]);
   });
 });
 
@@ -84,8 +86,15 @@ describe('Repo', () => {
     const s = new MemoryStorage();
     const repo = new Repo(s, 'dev1');
     await repo.put('calendarAccount', {
-      id: 'acc', createdAt: '', updatedAt: '', deletedAt: null, version: 0,
-      provider: 'google', label: 'me', credentialRef: 'kc:1', writeCalendarId: null,
+      id: 'acc',
+      createdAt: '',
+      updatedAt: '',
+      deletedAt: null,
+      version: 0,
+      provider: 'google',
+      label: 'me',
+      credentialRef: 'kc:1',
+      writeCalendarId: null,
     });
     expect(await s.listOutbox()).toHaveLength(0);
   });

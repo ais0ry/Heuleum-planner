@@ -24,7 +24,14 @@ export const syncConfigured = () => Boolean(SB_URL && ANON);
 
 export function supabase(): SupabaseClient | null {
   if (!syncConfigured()) return null;
-  client ??= createClient(SB_URL!, ANON!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isTauri, flowType: 'pkce' } });
+  client ??= createClient(SB_URL!, ANON!, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: !isTauri,
+      flowType: 'pkce',
+    },
+  });
   return client;
 }
 
@@ -49,7 +56,10 @@ const redirectTo = () => (isTauri ? 'heuleum://auth' : `${location.origin}${loca
 export async function signInWithOAuth(provider: 'google' | 'apple') {
   const sb = supabase();
   if (!sb) throw new Error('sync not configured');
-  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: redirectTo(), skipBrowserRedirect: isTauri } });
+  const { data, error } = await sb.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: redirectTo(), skipBrowserRedirect: isTauri },
+  });
   if (error) throw error;
   if (isTauri && data.url) await platform.openExternal(data.url);
 }
@@ -57,7 +67,10 @@ export async function signInWithOAuth(provider: 'google' | 'apple') {
 export async function signInWithMagicLink(email: string) {
   const sb = supabase();
   if (!sb) throw new Error('sync not configured');
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: redirectTo() },
+  });
   if (error) throw error;
 }
 
@@ -108,7 +121,9 @@ export async function setupSync(passphrase: string): Promise<string> {
   return recoveryKey;
 }
 
-export async function unlockSync(secret: { passphrase: string } | { recoveryKey: string; newPassphrase?: string }) {
+export async function unlockSync(
+  secret: { passphrase: string } | { recoveryKey: string; newPassphrase?: string },
+) {
   const t = await transport();
   const { unlockWithPassphrase, unlockWithRecoveryKey, rewrapPassphrase } = await syncPkg();
   const envelope = await t.getEnvelope();
@@ -118,7 +133,8 @@ export async function unlockSync(secret: { passphrase: string } | { recoveryKey:
     dataKey = await unlockWithPassphrase(envelope, secret.passphrase);
   } else {
     dataKey = await unlockWithRecoveryKey(envelope, secret.recoveryKey);
-    if (secret.newPassphrase) await t.putEnvelope(await rewrapPassphrase(envelope, dataKey, secret.newPassphrase));
+    if (secret.newPassphrase)
+      await t.putEnvelope(await rewrapPassphrase(envelope, dataKey, secret.newPassphrase));
   }
   await secrets.set(KEY_SECRET, b64(dataKey));
   await startSync(dataKey);

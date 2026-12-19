@@ -23,7 +23,9 @@ export interface AgentOptions {
   onEvent?: (e: AgentEvent) => void;
 }
 
-export async function runAgent(opts: AgentOptions): Promise<{ reply: string; messages: ChatMessage[] }> {
+export async function runAgent(
+  opts: AgentOptions,
+): Promise<{ reply: string; messages: ChatMessage[] }> {
   const now = opts.now ?? new Date();
   const messages: ChatMessage[] = [
     { role: 'system', content: systemPrompt(opts.lang, format(now, 'yyyy-MM-dd (EEEE) HH:mm')) },
@@ -34,7 +36,11 @@ export async function runAgent(opts: AgentOptions): Promise<{ reply: string; mes
   const maxSteps = opts.maxSteps ?? 6;
 
   for (let step = 0; step < maxSteps; step++) {
-    const res = await opts.runtime.chat(messages, { tools: specs, signal: opts.signal, temperature: 0.2 });
+    const res = await opts.runtime.chat(messages, {
+      tools: specs,
+      signal: opts.signal,
+      temperature: 0.2,
+    });
     if (!res.toolCalls.length) {
       // Final answer. Re-request with streaming when the runtime didn't stream tool turns.
       const reply = res.content.trim();
@@ -56,17 +62,23 @@ export async function runAgent(opts: AgentOptions): Promise<{ reply: string; mes
       } catch (e) {
         result = { error: e instanceof Error ? e.message : String(e) };
       }
-      messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result).slice(0, 6000) });
+      messages.push({
+        role: 'tool',
+        tool_call_id: call.id,
+        content: JSON.stringify(result).slice(0, 6000),
+      });
     }
   }
 
   // Ran out of steps or got an empty reply: ask for a plain summary, streamed.
-  let reply = '';
   const res = await opts.runtime.chat(
-    [...messages, { role: 'user', content: 'Summarise what you did or found in one or two sentences.' }],
+    [
+      ...messages,
+      { role: 'user', content: 'Summarise what you did or found in one or two sentences.' },
+    ],
     { signal: opts.signal, onToken: (t) => opts.onEvent?.({ kind: 'token', text: t }) },
   );
-  reply = res.content.trim();
+  const reply = res.content.trim();
   opts.onEvent?.({ kind: 'done', text: reply });
   messages.push({ role: 'assistant', content: reply });
   return { reply, messages };

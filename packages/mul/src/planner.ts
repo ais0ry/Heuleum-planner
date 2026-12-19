@@ -63,8 +63,14 @@ export class Planner {
   }
 
   /** Ask the model for an order + missing estimates. Falls back to deterministic order. */
-  async prioritize(tasks: Task[]): Promise<{ ordered: Task[]; estimates: Map<string, number>; usedModel: boolean }> {
-    const fallback = { ordered: sortForPlanning(tasks, this.now()), estimates: new Map<string, number>(), usedModel: false };
+  async prioritize(
+    tasks: Task[],
+  ): Promise<{ ordered: Task[]; estimates: Map<string, number>; usedModel: boolean }> {
+    const fallback = {
+      ordered: sortForPlanning(tasks, this.now()),
+      estimates: new Map<string, number>(),
+      usedModel: false,
+    };
     const rt = await this.runtime();
     if (!rt || tasks.length < 2) return fallback;
     try {
@@ -82,7 +88,9 @@ export class Planner {
         ],
         { json: true, temperature: 0.1 },
       );
-      const parsed = extractJson<{ order: { id: string; estimateMinutes?: number }[] }>(res.content);
+      const parsed = extractJson<{ order: { id: string; estimateMinutes?: number }[] }>(
+        res.content,
+      );
       if (!parsed?.order?.length) return fallback;
       const byId = new Map(tasks.map((t) => [t.id, t]));
       const seen = new Set<string>();
@@ -111,12 +119,19 @@ export class Planner {
    */
   async planDay(day: Date = this.now()): Promise<PlanResult> {
     const settings = await this.getSettings();
-    const [tasks, events] = await Promise.all([this.repo.list('task'), this.repo.list('calendarEvent')]);
+    const [tasks, events] = await Promise.all([
+      this.repo.list('task'),
+      this.repo.list('calendarEvent'),
+    ]);
     const open = tasks.filter((t) => !t.deletedAt && t.status !== 'done' && !t.parentTaskId);
     const today = isSameDay(day, this.now());
 
     const userBlocks = open.filter(
-      (t) => t.scheduledStart && t.scheduledEnd && !t.scheduledByMul && isSameDay(new Date(t.scheduledStart), day),
+      (t) =>
+        t.scheduledStart &&
+        t.scheduledEnd &&
+        !t.scheduledByMul &&
+        isSameDay(new Date(t.scheduledStart), day),
     );
     const candidates = today
       ? (() => {
@@ -130,7 +145,10 @@ export class Planner {
       ...eventsOnDay(events, day)
         .filter((e) => !e.allDay)
         .map((e) => ({ start: new Date(e.start).getTime(), end: new Date(e.end).getTime() })),
-      ...userBlocks.map((t) => ({ start: new Date(t.scheduledStart!).getTime(), end: new Date(t.scheduledEnd!).getTime() })),
+      ...userBlocks.map((t) => ({
+        start: new Date(t.scheduledStart!).getTime(),
+        end: new Date(t.scheduledEnd!).getTime(),
+      })),
     ];
 
     const { ordered, estimates, usedModel } = await this.prioritize(flexible);
@@ -146,7 +164,9 @@ export class Planner {
       energyWindows: settings.energyWindows,
       tasks: ordered.map((t) => {
         const due = t.dueAt ? new Date(t.dueAt).getTime() : null;
-        const hasTime = t.dueAt ? new Date(t.dueAt).getHours() + new Date(t.dueAt).getMinutes() > 0 : false;
+        const hasTime = t.dueAt
+          ? new Date(t.dueAt).getHours() + new Date(t.dueAt).getMinutes() > 0
+          : false;
         return {
           id: t.id,
           priority: t.priority,
@@ -211,8 +231,15 @@ export class Planner {
     const g = groupToday(tasks, this.now());
     const changes: Change[] = g.overdue.map((t) => {
       const moved = moveTaskToDay(t, to);
-      if (t.scheduledByMul) Object.assign(moved, { scheduledStart: null, scheduledEnd: null, scheduledByMul: false });
-      return { type: 'rollover', description: `Rolled “${t.title}” over to ${format(to, 'EEE d MMM')}`, entityType: 'task', before: t, after: moved };
+      if (t.scheduledByMul)
+        Object.assign(moved, { scheduledStart: null, scheduledEnd: null, scheduledByMul: false });
+      return {
+        type: 'rollover',
+        description: `Rolled “${t.title}” over to ${format(to, 'EEE d MMM')}`,
+        entityType: 'task',
+        before: t,
+        after: moved,
+      };
     });
     await this.autopilot.apply(changes);
     return changes.length;
@@ -227,11 +254,16 @@ export class Planner {
     const res = await rt.chat(
       [
         { role: 'system', content: splitPrompt(this.lang()) },
-        { role: 'user', content: `${task.title}${task.notes ? `\n\nNotes:\n${task.notes.slice(0, 1500)}` : ''}` },
+        {
+          role: 'user',
+          content: `${task.title}${task.notes ? `\n\nNotes:\n${task.notes.slice(0, 1500)}` : ''}`,
+        },
       ],
       { json: true, temperature: 0.4 },
     );
-    const parsed = extractJson<{ steps: { title: string; estimateMinutes?: number }[] }>(res.content);
+    const parsed = extractJson<{ steps: { title: string; estimateMinutes?: number }[] }>(
+      res.content,
+    );
     if (!parsed?.steps?.length) throw new Error('MODEL_BAD_REPLY');
     const r = await this.tools().splitTask({ id: taskId, steps: parsed.steps });
     return r.created;
@@ -243,24 +275,44 @@ export class Planner {
     if (!rt) return null;
     const res = await rt.chat(
       [
-        { role: 'system', content: parsePrompt(this.lang(), format(this.now(), 'yyyy-MM-dd (EEEE) HH:mm')) },
+        {
+          role: 'system',
+          content: parsePrompt(this.lang(), format(this.now(), 'yyyy-MM-dd (EEEE) HH:mm')),
+        },
         { role: 'user', content: text },
       ],
       { json: true, temperature: 0.1 },
     );
-    return extractJson<{ tasks: { title: string; due?: string | null; estimateMinutes?: number | null; priority?: number; tags?: string[] }[] }>(res.content);
+    return extractJson<{
+      tasks: {
+        title: string;
+        due?: string | null;
+        estimateMinutes?: number | null;
+        priority?: number;
+        tags?: string[];
+      }[];
+    }>(res.content);
   }
 
   async daySummary(day: Date = this.now(), withSentence = false): Promise<DaySummary> {
     const settings = await this.getSettings();
-    const [tasks, events] = await Promise.all([this.repo.list('task'), this.repo.list('calendarEvent')]);
+    const [tasks, events] = await Promise.all([
+      this.repo.list('task'),
+      this.repo.list('calendarEvent'),
+    ]);
     const g = groupToday(tasks, day);
     const dayEvents = eventsOnDay(events, day).filter((e) => !e.allDay);
     const busy = [
-      ...dayEvents.map((e) => ({ start: new Date(e.start).getTime(), end: new Date(e.end).getTime() })),
+      ...dayEvents.map((e) => ({
+        start: new Date(e.start).getTime(),
+        end: new Date(e.end).getTime(),
+      })),
       ...g.scheduled
         .filter((t) => t.scheduledStart && t.scheduledEnd)
-        .map((t) => ({ start: new Date(t.scheduledStart!).getTime(), end: new Date(t.scheduledEnd!).getTime() })),
+        .map((t) => ({
+          start: new Date(t.scheduledStart!).getTime(),
+          end: new Date(t.scheduledEnd!).getTime(),
+        })),
     ];
     const free = freeBlocks(day, busy, settings.workdayStart, settings.workdayEnd, 60)
       .filter((b) => b.end > this.now().getTime())
@@ -270,7 +322,9 @@ export class Planner {
       doneCount: g.done.length,
       meetingCount: dayEvents.length,
       overdueCount: g.overdue.length,
-      biggestFree: free ? { start: format(free.start, 'HH:mm'), end: format(free.end, 'HH:mm') } : null,
+      biggestFree: free
+        ? { start: format(free.start, 'HH:mm'), end: format(free.end, 'HH:mm') }
+        : null,
       sentence: null,
     };
     if (withSentence) {
@@ -316,18 +370,38 @@ export class Planner {
   async weeklyReview() {
     const tasks = await this.repo.list('task');
     const weekAgo = startOfDay(new Date(this.now().getTime() - 7 * 86_400_000)).toISOString();
-    const wins = tasks.filter((t) => t.status === 'done' && (t.completedAt ?? '') >= weekAgo).map((t) => t.title);
+    const wins = tasks
+      .filter((t) => t.status === 'done' && (t.completedAt ?? '') >= weekAgo)
+      .map((t) => t.title);
     const slipped = tasks
-      .filter((t) => !t.deletedAt && t.status !== 'done' && t.dueAt && t.dueAt < startOfDay(this.now()).toISOString())
+      .filter(
+        (t) =>
+          !t.deletedAt &&
+          t.status !== 'done' &&
+          t.dueAt &&
+          t.dueAt < startOfDay(this.now()).toISOString(),
+      )
       .map((t) => ({ id: t.id, title: t.title }));
     return { wins, slipped };
   }
 
   journalPrompt(): string {
     const prompts: Record<Language, string[]> = {
-      en: ['What flowed well today?', 'What would make tomorrow lighter?', 'One small thing you’re glad you did?'],
-      ru: ['Что сегодня шло легко?', 'Что сделает завтра легче?', 'Какая мелочь сегодня порадовала?'],
-      ko: ['오늘 무엇이 잘 흘러갔나요?', '내일을 가볍게 만들 한 가지는?', '오늘 해서 다행인 작은 일은?'],
+      en: [
+        'What flowed well today?',
+        'What would make tomorrow lighter?',
+        'One small thing you’re glad you did?',
+      ],
+      ru: [
+        'Что сегодня шло легко?',
+        'Что сделает завтра легче?',
+        'Какая мелочь сегодня порадовала?',
+      ],
+      ko: [
+        '오늘 무엇이 잘 흘러갔나요?',
+        '내일을 가볍게 만들 한 가지는?',
+        '오늘 해서 다행인 작은 일은?',
+      ],
     };
     const list = prompts[this.lang()];
     return list[this.now().getDate() % list.length]!;

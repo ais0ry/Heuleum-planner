@@ -96,7 +96,10 @@ export interface KdfStrength {
 /** INTERACTIVE limits (64 MiB, 2 passes): safe on low-end laptops and in a browser tab. */
 export async function defaultKdfStrength(): Promise<KdfStrength> {
   const s = await sodium();
-  return { opslimit: s.crypto_pwhash_OPSLIMIT_INTERACTIVE, memlimit: s.crypto_pwhash_MEMLIMIT_INTERACTIVE };
+  return {
+    opslimit: s.crypto_pwhash_OPSLIMIT_INTERACTIVE,
+    memlimit: s.crypto_pwhash_MEMLIMIT_INTERACTIVE,
+  };
 }
 
 async function deriveKek(passphrase: string, kdf: KdfParams): Promise<Uint8Array> {
@@ -121,7 +124,13 @@ async function wrap(key: Uint8Array, kek: Uint8Array, ad: string) {
 async function unwrap(w: { nonce: string; ciphertext: string }, kek: Uint8Array, ad: string) {
   const s = await sodium();
   try {
-    return s.crypto_aead_xchacha20poly1305_ietf_decrypt(null, await unb64(w.ciphertext), ad, await unb64(w.nonce), kek);
+    return s.crypto_aead_xchacha20poly1305_ietf_decrypt(
+      null,
+      await unb64(w.ciphertext),
+      ad,
+      await unb64(w.nonce),
+      kek,
+    );
   } catch {
     throw new Error('WRONG_KEY');
   }
@@ -138,7 +147,11 @@ export async function createKeys(passphrase: string, strength?: KdfStrength) {
   const { opslimit, memlimit } = strength ?? (await defaultKdfStrength());
   const dataKey = s.crypto_aead_xchacha20poly1305_ietf_keygen();
   const recovery = s.randombytes_buf(32);
-  const kdf: KdfParams = { salt: await b64(s.randombytes_buf(s.crypto_pwhash_SALTBYTES)), opslimit, memlimit };
+  const kdf: KdfParams = {
+    salt: await b64(s.randombytes_buf(s.crypto_pwhash_SALTBYTES)),
+    opslimit,
+    memlimit,
+  };
   const envelope: KeyEnvelope = {
     kdf,
     wrappedByPassphrase: await wrap(dataKey, await deriveKek(passphrase, kdf), 'pass'),
@@ -165,17 +178,35 @@ export async function rewrapPassphrase(
 ): Promise<KeyEnvelope> {
   const s = await sodium();
   const kdf = { ...envelope.kdf, salt: await b64(s.randombytes_buf(s.crypto_pwhash_SALTBYTES)) };
-  return { ...envelope, kdf, wrappedByPassphrase: await wrap(dataKey, await deriveKek(newPassphrase, kdf), 'pass') };
+  return {
+    ...envelope,
+    kdf,
+    wrappedByPassphrase: await wrap(dataKey, await deriveKek(newPassphrase, kdf), 'pass'),
+  };
 }
 
-export async function encryptJson(dataKey: Uint8Array, value: unknown, ad: string): Promise<EncryptedBlob> {
+export async function encryptJson(
+  dataKey: Uint8Array,
+  value: unknown,
+  ad: string,
+): Promise<EncryptedBlob> {
   const s = await sodium();
   const nonce = s.randombytes_buf(s.crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
-  const ct = s.crypto_aead_xchacha20poly1305_ietf_encrypt(JSON.stringify(value), ad, null, nonce, dataKey);
+  const ct = s.crypto_aead_xchacha20poly1305_ietf_encrypt(
+    JSON.stringify(value),
+    ad,
+    null,
+    nonce,
+    dataKey,
+  );
   return { nonce: await b64(nonce), ciphertext: await b64(ct) };
 }
 
-export async function decryptJson<T>(dataKey: Uint8Array, blob: EncryptedBlob, ad: string): Promise<T> {
+export async function decryptJson<T>(
+  dataKey: Uint8Array,
+  blob: EncryptedBlob,
+  ad: string,
+): Promise<T> {
   const s = await sodium();
   const plain = s.crypto_aead_xchacha20poly1305_ietf_decrypt(
     null,

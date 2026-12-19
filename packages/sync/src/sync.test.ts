@@ -50,8 +50,14 @@ describe('crypto', () => {
 describe('mergeRecords', () => {
   it('takes the newer value per field', () => {
     const m = mergeRecords(
-      { record: { id: '1', title: 'A', notes: 'local', version: 2 }, clocks: { title: 'b', notes: 'd' } },
-      { record: { id: '1', title: 'B', notes: 'remote', version: 3 }, clocks: { title: 'c', notes: 'a' } },
+      {
+        record: { id: '1', title: 'A', notes: 'local', version: 2 },
+        clocks: { title: 'b', notes: 'd' },
+      },
+      {
+        record: { id: '1', title: 'B', notes: 'remote', version: 3 },
+        clocks: { title: 'c', notes: 'a' },
+      },
     );
     expect(m.record.title).toBe('B');
     expect(m.record.notes).toBe('local');
@@ -73,7 +79,10 @@ describe('SyncEngine across two devices', () => {
     const a = await device('laptop', server, dataKey, 1_700_000_000_000);
     const b = await device('desktop', server, dataKey, 1_700_000_000_500);
 
-    const task = await a.repo.put('task', makeTask({ title: 'Essay outline', notes: 'secret plan' }));
+    const task = await a.repo.put(
+      'task',
+      makeTask({ title: 'Essay outline', notes: 'secret plan' }),
+    );
     await a.engine.sync();
     await b.engine.sync();
     expect((await b.repo.get('task', task.id))?.title).toBe('Essay outline');

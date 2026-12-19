@@ -36,7 +36,11 @@ export interface CaptureResult {
 }
 
 /** Parse + save. Projects are matched by name; unknown @Project names are created. */
-export async function captureTask(input: string, ignore: string[] = [], extra: Partial<Task> = {}): Promise<CaptureResult | null> {
+export async function captureTask(
+  input: string,
+  ignore: string[] = [],
+  extra: Partial<Task> = {},
+): Promise<CaptureResult | null> {
   const text = input.trim();
   if (!text) return null;
   const { repo } = getServices();
@@ -89,7 +93,15 @@ async function refineWithMul(task: Task, text: string) {
       estimateMinutes: first.estimateMinutes ?? task.estimateMinutes,
     };
     if (JSON.stringify(after) !== JSON.stringify(task)) {
-      await autopilot.apply([{ type: 'updateTask', description: `Understood “${after.title}”`, entityType: 'task', before: task, after }]);
+      await autopilot.apply([
+        {
+          type: 'updateTask',
+          description: `Understood “${after.title}”`,
+          entityType: 'task',
+          before: task,
+          after,
+        },
+      ]);
     }
   } catch {
     /* parser result stands */
@@ -132,7 +144,10 @@ export async function deleteTasks(ids: string[]) {
   useApp.getState().set({ selected: [], detailTaskId: null });
   toast({
     message: t('task.deleted'),
-    action: { label: t('common.undo'), onClick: () => ids.forEach((id) => void repo.restore('task', id)) },
+    action: {
+      label: t('common.undo'),
+      onClick: () => ids.forEach((id) => void repo.restore('task', id)),
+    },
   });
 }
 
@@ -145,13 +160,19 @@ export async function moveTasksToDay(ids: string[], day: Date) {
 }
 
 export const moveToToday = (ids: string[]) => moveTasksToDay(ids, startOfDay(new Date()));
-export const moveToTomorrow = (ids: string[]) => moveTasksToDay(ids, addDays(startOfDay(new Date()), 1));
+export const moveToTomorrow = (ids: string[]) =>
+  moveTasksToDay(ids, addDays(startOfDay(new Date()), 1));
 
 export async function addSubtask(parent: Task, title: string) {
   if (!title.trim()) return;
   await getServices().repo.put(
     'task',
-    makeTask({ title: title.trim(), parentTaskId: parent.id, projectId: parent.projectId, priority: parent.priority }),
+    makeTask({
+      title: title.trim(),
+      parentTaskId: parent.id,
+      projectId: parent.projectId,
+      priority: parent.priority,
+    }),
   );
 }
 
@@ -171,7 +192,12 @@ export async function reorderTasks(orderedIds: string[]) {
 }
 
 export async function scheduleTask(id: string, start: Date, end: Date) {
-  await updateTask(id, { scheduledStart: start.toISOString(), scheduledEnd: end.toISOString(), scheduledByMul: false, dueAt: start.toISOString() });
+  await updateTask(id, {
+    scheduledStart: start.toISOString(),
+    scheduledEnd: end.toISOString(),
+    scheduledByMul: false,
+    dueAt: start.toISOString(),
+  });
 }
 
 export async function unscheduleTask(id: string) {
@@ -181,7 +207,10 @@ export async function unscheduleTask(id: string) {
 // ---------- Projects & goals ----------
 export async function createProject(title: string, goalId: string | null = null) {
   if (!title.trim()) return null;
-  return getServices().repo.put('project', makeProject({ title: title.trim(), goalId, color: pickColor() }));
+  return getServices().repo.put(
+    'project',
+    makeProject({ title: title.trim(), goalId, color: pickColor() }),
+  );
 }
 
 export async function createGoal(title: string) {
@@ -220,10 +249,15 @@ export async function planDay() {
   const n = plan.scheduled.length;
   toast({
     tone: 'mul',
-    message: [t('today.planned', { count: n }), plan.unplaced.length ? t('today.unplaced', { count: plan.unplaced.length }) : '']
+    message: [
+      t('today.planned', { count: n }),
+      plan.unplaced.length ? t('today.unplaced', { count: plan.unplaced.length }) : '',
+    ]
       .filter(Boolean)
       .join(' · '),
-    action: plan.batchId ? { label: t('common.undo'), onClick: () => void autopilot.undoBatch(plan.batchId) } : undefined,
+    action: plan.batchId
+      ? { label: t('common.undo'), onClick: () => void autopilot.undoBatch(plan.batchId) }
+      : undefined,
   });
   return plan;
 }
@@ -235,7 +269,8 @@ export async function splitWithMul(taskId: string) {
     const n = await planner.splitTask(taskId);
     toast({ tone: 'mul', message: t('task.splitDone', { count: n }) });
   } catch (e) {
-    const msg = e instanceof Error && e.message === 'MODEL_UNAVAILABLE' ? t('mul.noModel') : t('mul.error');
+    const msg =
+      e instanceof Error && e.message === 'MODEL_UNAVAILABLE' ? t('mul.noModel') : t('mul.error');
     toast({ tone: 'error', message: msg });
   } finally {
     const { dismissToast } = await import('@heuleum/ui');
@@ -268,7 +303,11 @@ export function bindMulToasts() {
     // planDay / rollover show their own summary toasts
     if (a.type === 'scheduleBlock' || a.type === 'unscheduleBlock' || a.type === 'rollover') return;
     setTimeout(() => {
-      toast({ tone: 'mul', message: a.description, action: { label: t('common.undo'), onClick: () => void autopilot.undoBatch(a.batchId) } });
+      toast({
+        tone: 'mul',
+        message: a.description,
+        action: { label: t('common.undo'), onClick: () => void autopilot.undoBatch(a.batchId) },
+      });
     }, 0);
   });
 }
@@ -298,8 +337,18 @@ export async function seedSamples() {
   const { repo } = getServices();
   const today = startOfDay(new Date());
   await repo.putMany('task', [
-    makeTask({ title: t('onboarding.sample1'), priority: 2, dueAt: today.toISOString(), order: -3 }),
-    makeTask({ title: t('onboarding.sample2'), priority: 3, dueAt: today.toISOString(), order: -2 }),
+    makeTask({
+      title: t('onboarding.sample1'),
+      priority: 2,
+      dueAt: today.toISOString(),
+      order: -3,
+    }),
+    makeTask({
+      title: t('onboarding.sample2'),
+      priority: 3,
+      dueAt: today.toISOString(),
+      order: -2,
+    }),
     makeTask({ title: t('onboarding.sample3'), priority: 4, order: -1 }),
   ]);
 }

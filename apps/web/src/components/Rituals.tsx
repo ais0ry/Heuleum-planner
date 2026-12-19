@@ -17,7 +17,12 @@ export function Rituals() {
   const close = () => set({ ritual: null });
   const title = ritual ? t(`rituals.${ritual}`) : '';
   return (
-    <GlassDialog open={ritual !== null} onOpenChange={(o) => !o && close()} title={title} className="w-[min(560px,94vw)]">
+    <GlassDialog
+      open={ritual !== null}
+      onOpenChange={(o) => !o && close()}
+      title={title}
+      className="w-[min(560px,94vw)]"
+    >
       {ritual === 'morning' && <Morning onDone={close} />}
       {ritual === 'evening' && <Evening onDone={close} />}
       {ritual === 'weekly' && <Weekly onDone={close} />}
@@ -30,7 +35,12 @@ function Morning({ onDone }: { onDone: () => void }) {
   const tasks = useApp((s) => s.tasks);
   const timeBlocking = useApp((s) => s.settings.timeBlocking);
   // Rolling over overdue tasks is a Mul action: logged, undoable.
-  const q = useQuery({ queryKey: ['ritual', 'morning', format(new Date(), 'yyyy-MM-dd')], queryFn: () => getServices().planner.morningPlan(), staleTime: Infinity, gcTime: 0 });
+  const q = useQuery({
+    queryKey: ['ritual', 'morning', format(new Date(), 'yyyy-MM-dd')],
+    queryFn: () => getServices().planner.morningPlan(),
+    staleTime: Infinity,
+    gcTime: 0,
+  });
   const g = groupToday(tasks);
   const list = [...g.scheduled, ...g.anytime].slice(0, 8);
   if (q.isLoading) return <DotLoader label={t('mul.thinking')} />;
@@ -43,9 +53,15 @@ function Morning({ onDone }: { onDone: () => void }) {
             (q.data?.rolled ? t('mul.rolled', { count: q.data.rolled }) : t('rituals.noLeftovers'))}
         </p>
       </div>
-      <h3 className="text-[13px] font-semibold uppercase tracking-wider text-fg-3">{t('rituals.planToday')}</h3>
+      <h3 className="text-[13px] font-semibold uppercase tracking-wider text-fg-3">
+        {t('rituals.planToday')}
+      </h3>
       <div className="flex max-h-[40vh] flex-col overflow-auto">
-        {list.length ? list.map((task) => <TaskRow key={task.id} task={task} still />) : <p className="py-4 text-center text-fg-3">{t('mul.summaryEmpty')}</p>}
+        {list.length ? (
+          list.map((task) => <TaskRow key={task.id} task={task} still />)
+        ) : (
+          <p className="py-4 text-center text-fg-3">{t('mul.summaryEmpty')}</p>
+        )}
       </div>
       <div className="flex justify-end gap-2">
         {timeBlocking && !q.data?.plan && (
@@ -74,7 +90,10 @@ function Evening({ onDone }: { onDone: () => void }) {
         {g.done.length ? (
           <ul className="flex flex-wrap gap-1.5">
             {g.done.map((x) => (
-              <li key={x.id} className="rounded-pill bg-jade-soft px-3 py-1 text-[13px] text-jade-strong">
+              <li
+                key={x.id}
+                className="rounded-pill bg-jade-soft px-3 py-1 text-[13px] text-jade-strong"
+              >
                 {x.title}
               </li>
             ))}
@@ -90,7 +109,13 @@ function Evening({ onDone }: { onDone: () => void }) {
               <TaskRow key={task.id} task={task} still />
             ))}
           </div>
-          <Button variant="soft" size="sm" icon={<ArrowRight size={14} />} className="mt-2 self-start" onClick={() => void moveToTomorrow(leftover.map((x) => x.id))}>
+          <Button
+            variant="soft"
+            size="sm"
+            icon={<ArrowRight size={14} />}
+            className="mt-2 self-start"
+            onClick={() => void moveToTomorrow(leftover.map((x) => x.id))}
+          >
             {t('rituals.moveAll')}
           </Button>
         </Section>
@@ -118,14 +143,21 @@ function Evening({ onDone }: { onDone: () => void }) {
 function Weekly({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
   const set = useApp((s) => s.set);
-  const q = useQuery({ queryKey: ['ritual', 'weekly'], queryFn: () => getServices().planner.weeklyReview(), gcTime: 0 });
+  const q = useQuery({
+    queryKey: ['ritual', 'weekly'],
+    queryFn: () => getServices().planner.weeklyReview(),
+    gcTime: 0,
+  });
   if (q.isLoading || !q.data) return <DotLoader label={t('common.loading')} />;
   return (
     <div className="flex flex-col gap-4">
       <Section title={`${t('rituals.wins')} · ${q.data.wins.length}`}>
         <ul className="flex max-h-[24vh] flex-wrap gap-1.5 overflow-auto">
           {q.data.wins.map((w, i) => (
-            <li key={i} className="rounded-pill bg-jade-soft px-3 py-1 text-[13px] text-jade-strong">
+            <li
+              key={i}
+              className="rounded-pill bg-jade-soft px-3 py-1 text-[13px] text-jade-strong"
+            >
               {w}
             </li>
           ))}

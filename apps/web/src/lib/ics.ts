@@ -24,7 +24,11 @@ interface Prop {
 }
 
 function unfold(text: string): string[] {
-  return text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '').split('\n').filter(Boolean);
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/\n[ \t]/g, '')
+    .split('\n')
+    .filter(Boolean);
 }
 
 function parseLine(line: string): Prop {
@@ -48,14 +52,34 @@ function parseLine(line: string): Prop {
 }
 
 const unescape = (s: string) => s.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
-const escape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const escape = (s: string) =>
+  s
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/([,;])/g, '\\$1');
 
 /** Offset (ms) of `tz` at the given UTC instant, via Intl. */
 function tzOffset(utc: Date, tz: string): number {
   try {
-    const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const f = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
     const parts = Object.fromEntries(f.formatToParts(utc).map((p) => [p.type, p.value]));
-    const asUtc = Date.UTC(+parts.year!, +parts.month! - 1, +parts.day!, +parts.hour!, +parts.minute!, +parts.second!);
+    const asUtc = Date.UTC(
+      +parts.year!,
+      +parts.month! - 1,
+      +parts.day!,
+      +parts.hour!,
+      +parts.minute!,
+      +parts.second!,
+    );
     return asUtc - utc.getTime();
   } catch {
     return -utc.getTimezoneOffset() * 60_000;
@@ -67,8 +91,10 @@ export function parseIcsDate(prop: Prop): { date: Date; allDay: boolean } | null
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);
   if (!m) return null;
   const [, y, mo, d, h, mi, s, z] = m;
-  if (!h || prop.params.VALUE === 'DATE') return { date: new Date(+y!, +mo! - 1, +d!), allDay: true };
-  if (z) return { date: new Date(Date.UTC(+y!, +mo! - 1, +d!, +h, +mi!, +(s ?? 0))), allDay: false };
+  if (!h || prop.params.VALUE === 'DATE')
+    return { date: new Date(+y!, +mo! - 1, +d!), allDay: true };
+  if (z)
+    return { date: new Date(Date.UTC(+y!, +mo! - 1, +d!, +h, +mi!, +(s ?? 0))), allDay: false };
   const tz = prop.params.TZID;
   if (!tz) return { date: new Date(+y!, +mo! - 1, +d!, +h, +mi!, +(s ?? 0)), allDay: false };
   // Wall time in `tz` → UTC (two passes handle DST edges).
@@ -82,7 +108,8 @@ function parseDuration(v: string): number {
   const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(v);
   if (!m) return 0;
   const [, sign, w, d, h, mi, s] = m;
-  const ms = (((+(w ?? 0) * 7 + +(d ?? 0)) * 24 + +(h ?? 0)) * 60 + +(mi ?? 0)) * 60_000 + +(s ?? 0) * 1000;
+  const ms =
+    (((+(w ?? 0) * 7 + +(d ?? 0)) * 24 + +(h ?? 0)) * 60 + +(mi ?? 0)) * 60_000 + +(s ?? 0) * 1000;
   return sign === '-' ? -ms : ms;
 }
 
@@ -97,7 +124,21 @@ export function parseIcs(text: string): IcsComponent[] {
     const p = parseLine(line);
     if (p.name === 'X-WR-CALNAME') calName = unescape(p.value);
     if (p.name === 'BEGIN' && (p.value === 'VEVENT' || p.value === 'VTODO') && depth === 0) {
-      cur = { type: p.value, uid: '', summary: '', description: '', start: null, end: null, due: null, allDay: false, completed: false, rrule: null, priority: null, categories: [], list: calName };
+      cur = {
+        type: p.value,
+        uid: '',
+        summary: '',
+        description: '',
+        start: null,
+        end: null,
+        due: null,
+        allDay: false,
+        completed: false,
+        rrule: null,
+        priority: null,
+        categories: [],
+        list: calName,
+      };
       duration = 0;
       continue;
     }
@@ -109,7 +150,8 @@ export function parseIcs(text: string): IcsComponent[] {
     }
     if (depth > 0) continue; // skip VALARM etc.
     if (p.name === 'END' && (p.value === 'VEVENT' || p.value === 'VTODO')) {
-      if (!cur.end && cur.start) cur.end = new Date(cur.start.getTime() + (duration || (cur.allDay ? 86_400_000 : 0)));
+      if (!cur.end && cur.start)
+        cur.end = new Date(cur.start.getTime() + (duration || (cur.allDay ? 86_400_000 : 0)));
       out.push(cur);
       cur = null;
       continue;
@@ -154,16 +196,31 @@ export function parseIcs(text: string): IcsComponent[] {
         cur.priority = Number(p.value) || null;
         break;
       case 'CATEGORIES':
-        cur.categories.push(...p.value.split(',').map((x) => unescape(x).trim()).filter(Boolean));
+        cur.categories.push(
+          ...p.value
+            .split(',')
+            .map((x) => unescape(x).trim())
+            .filter(Boolean),
+        );
         break;
     }
   }
   return out;
 }
 
-const icsUtc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsUtc = (d: Date) =>
+  d
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}/, '');
 
-export function buildIcsEvent(e: { uid: string; summary: string; start: Date; end: Date; description?: string }): string {
+export function buildIcsEvent(e: {
+  uid: string;
+  summary: string;
+  start: Date;
+  end: Date;
+  description?: string;
+}): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

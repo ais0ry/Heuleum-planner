@@ -24,7 +24,8 @@ async function toMono16k(blob: Blob): Promise<Float32Array> {
 
 function wav(samples: Float32Array, rate = 16000): Uint8Array {
   const out = new DataView(new ArrayBuffer(44 + samples.length * 2));
-  const w = (o: number, s: string) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  const w = (o: number, s: string) =>
+    [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
   w(0, 'RIFF');
   out.setUint32(4, 36 + samples.length * 2, true);
   w(8, 'WAVE');
@@ -42,12 +43,16 @@ function wav(samples: Float32Array, rate = 16000): Uint8Array {
   return new Uint8Array(out.buffer);
 }
 
-type Asr = (audio: Float32Array, opts: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>;
+type Asr = (
+  audio: Float32Array,
+  opts: Record<string, unknown>,
+) => Promise<{ text: string } | { text: string }[]>;
 let webAsr: Promise<Asr> | null = null;
 
 async function transcribeWeb(samples: Float32Array, lang: string): Promise<string> {
   webAsr ??= import('@huggingface/transformers').then(
-    (m) => m.pipeline('automatic-speech-recognition', 'Xenova/whisper-base') as unknown as Promise<Asr>,
+    (m) =>
+      m.pipeline('automatic-speech-recognition', 'Xenova/whisper-base') as unknown as Promise<Asr>,
   );
   const asr = await webAsr;
   const language = { en: 'english', ru: 'russian', ko: 'korean' }[lang] ?? 'english';
@@ -76,7 +81,9 @@ export function useVoice(onText: (text: string) => void) {
           const samples = await toMono16k(new Blob(chunks, { type: r.mimeType }));
           const lang = i18next.language;
           // Desktop prefers the native whisper.cpp binary; without it, the in-app model works everywhere.
-          const text = (isTauri ? await platform.transcribe(wav(samples), lang) : null) || (await transcribeWeb(samples, lang));
+          const text =
+            (isTauri ? await platform.transcribe(wav(samples), lang) : null) ||
+            (await transcribeWeb(samples, lang));
           if (text) onText(text);
           else setError(i18next.t('capture.voiceUnavailable'));
         } catch {

@@ -42,7 +42,10 @@ function useToasts() {
 export function Toaster() {
   const list = useToasts();
   return (
-    <div aria-live="polite" className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-[min(460px,92vw)] -translate-x-1/2 flex-col items-center gap-2">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-[min(460px,92vw)] -translate-x-1/2 flex-col items-center gap-2"
+    >
       <AnimatePresence initial={false}>
         {list.map((t) => (
           <motion.div
@@ -57,7 +60,17 @@ export function Toaster() {
             {t.tone === 'mul' ? (
               <MulAvatar size={22} />
             ) : (
-              <span className="h-2.5 w-2.5 shrink-0 rounded-pill" style={{ background: t.tone === 'error' ? '#ff4d4d' : t.tone === 'success' ? 'var(--heu-jade)' : 'var(--heu-accent)' }} />
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-pill"
+                style={{
+                  background:
+                    t.tone === 'error'
+                      ? '#ff4d4d'
+                      : t.tone === 'success'
+                        ? 'var(--heu-jade)'
+                        : 'var(--heu-accent)',
+                }}
+              />
             )}
             <span className="min-w-0 flex-1 truncate">{t.message}</span>
             {t.action && (

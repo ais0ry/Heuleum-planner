@@ -3,13 +3,33 @@
 const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
 
 const EN_DAYS: Record<string, number> = {
-  sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3,
-  thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6,
+  sun: 0,
+  sunday: 0,
+  mon: 1,
+  monday: 1,
+  tue: 2,
+  tues: 2,
+  tuesday: 2,
+  wed: 3,
+  wednesday: 3,
+  thu: 4,
+  thur: 4,
+  thurs: 4,
+  thursday: 4,
+  fri: 5,
+  friday: 5,
+  sat: 6,
+  saturday: 6,
 };
 // Russian weekday stems (accusative/nominative/plural forms all share them).
 const RU_DAYS: [RegExp, number][] = [
-  [/^воскресен/, 0], [/^понедельн/, 1], [/^вторн/, 2], [/^сред/, 3],
-  [/^четверг/, 4], [/^пятниц/, 5], [/^суббот/, 6],
+  [/^воскресен/, 0],
+  [/^понедельн/, 1],
+  [/^вторн/, 2],
+  [/^сред/, 3],
+  [/^четверг/, 4],
+  [/^пятниц/, 5],
+  [/^суббот/, 6],
 ];
 const KO_DAYS: Record<string, number> = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
 
@@ -61,7 +81,10 @@ export function matchRecurrence(s: string): RecurrenceSpan[] {
   }
   const enSimple: [RegExp, string][] = [
     [new RegExp(`${ws}(?:every\\s*day|daily)${we}`, 'giu'), 'FREQ=DAILY'],
-    [new RegExp(`${ws}(?:every\\s+weekday|weekdays)${we}`, 'giu'), 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'],
+    [
+      new RegExp(`${ws}(?:every\\s+weekday|weekdays)${we}`, 'giu'),
+      'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+    ],
     [new RegExp(`${ws}(?:every\\s+week|weekly)${we}`, 'giu'), 'FREQ=WEEKLY'],
     [new RegExp(`${ws}(?:every\\s+month|monthly)${we}`, 'giu'), 'FREQ=MONTHLY'],
     [new RegExp(`${ws}(?:every\\s+year|yearly|annually)${we}`, 'giu'), 'FREQ=YEARLY'],
@@ -69,7 +92,10 @@ export function matchRecurrence(s: string): RecurrenceSpan[] {
   for (const [re, rule] of enSimple) while ((m = re.exec(s))) add(m, rule);
 
   // ---- Russian ----
-  const ruEveryN = new RegExp(`${ws}кажды[ея]\\s+(\\d+)\\s+(дн[яей]|день|недел[иью]|месяц[аев]*)${we}`, 'giu');
+  const ruEveryN = new RegExp(
+    `${ws}кажды[ея]\\s+(\\d+)\\s+(дн[яей]|день|недел[иью]|месяц[аев]*)${we}`,
+    'giu',
+  );
   while ((m = ruEveryN.exec(s))) {
     const u = m[2]!.toLowerCase();
     const freq = u.startsWith('д') ? 'DAILY' : u.startsWith('н') ? 'WEEKLY' : 'MONTHLY';
@@ -104,9 +130,15 @@ export function matchRecurrence(s: string): RecurrenceSpan[] {
   }
   const koWeekly = /매주\s*((?:[월화수목금토일](?:요일)?\s*[,·]?\s*)+)/gu;
   while ((m = koWeekly.exec(s))) {
-    const days = [...m[1]!.replace(/요일/g, '').matchAll(/[월화수목금토일]/gu)].map((x) => KO_DAYS[x[0]]!);
+    const days = [...m[1]!.replace(/요일/g, '').matchAll(/[월화수목금토일]/gu)].map(
+      (x) => KO_DAYS[x[0]]!,
+    );
     const text = m[0].trimEnd();
-    out.push({ start: m.index, end: m.index + text.length, value: `FREQ=WEEKLY;BYDAY=${days.map((d) => BYDAY[d]).join(',')}` });
+    out.push({
+      start: m.index,
+      end: m.index + text.length,
+      value: `FREQ=WEEKLY;BYDAY=${days.map((d) => BYDAY[d]).join(',')}`,
+    });
   }
   const koSimple: [RegExp, string][] = [
     [/매일/gu, 'FREQ=DAILY'],

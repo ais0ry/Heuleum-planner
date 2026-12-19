@@ -52,10 +52,20 @@ describe('ics', () => {
   });
   it('parses todos with list names', () => {
     const t = items[3]!;
-    expect([t.type, t.summary, t.list, icsPriority(t.priority)]).toEqual(['VTODO', 'Buy milk', 'Groceries', 1]);
+    expect([t.type, t.summary, t.list, icsPriority(t.priority)]).toEqual([
+      'VTODO',
+      'Buy milk',
+      'Groceries',
+      1,
+    ]);
   });
   it('round-trips a generated event', () => {
-    const text = buildIcsEvent({ uid: 'x', summary: 'Deep work; essay', start: new Date('2026-12-21T05:00:00Z'), end: new Date('2026-12-21T06:00:00Z') });
+    const text = buildIcsEvent({
+      uid: 'x',
+      summary: 'Deep work; essay',
+      start: new Date('2026-12-21T05:00:00Z'),
+      end: new Date('2026-12-21T06:00:00Z'),
+    });
     const [e] = parseIcs(text);
     expect(e!.summary).toBe('Deep work; essay');
     expect(e!.start!.toISOString()).toBe('2026-12-21T05:00:00.000Z');
