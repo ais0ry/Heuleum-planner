@@ -141,12 +141,13 @@
   "week": {
     "title": "Week",
     "planWithMul": "Plan my week with Mul",
-    "load": "{{planned}} of {{free}} free",
+    "load": "{{planned}} of {{free}}",
     "over": "Over capacity",
     "emptyDay": "Free",
     "prev": "Previous week",
     "next": "Next week",
-    "thisWeek": "This week"
+    "thisWeek": "This week",
+    "loadFree": "{{free}} free"
   },
   "projects": {
     "title": "Projects",
@@ -454,7 +455,8 @@
     "finish": "Start flowing",
     "sample1": "Press Space to complete me",
     "sample2": "Try “Plan my day” on the Dashboard",
-    "sample3": "Press ⌘K / Ctrl+K to do anything"
+    "sample3": "Press ⌘K / Ctrl+K to do anything",
+    "samples": "Add a few sample tasks"
   },
   "notify": {
     "due": "Due now: {{title}}",

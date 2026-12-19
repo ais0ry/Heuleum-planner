@@ -183,7 +183,14 @@ export class WebLlmRuntime implements LlmRuntime {
   readonly id = 'webllm';
   private engine: Promise<WebLlmEngine> | null = null;
 
-  constructor(private readonly size: MulModelSize) {}
+  /**
+   * `createEngine` lets the app run WebLLM inside a Web Worker (so a download can be paused by
+   * terminating the worker; cached shards are skipped on resume). Defaults to in-page.
+   */
+  constructor(
+    private readonly size: MulModelSize,
+    private readonly createEngine?: (modelId: string, onProgress: (r: { progress: number; text: string }) => void) => Promise<unknown>,
+  ) {}
 
   static hasWebGpu() {
     return typeof navigator !== 'undefined' && 'gpu' in navigator;
@@ -201,18 +208,23 @@ export class WebLlmRuntime implements LlmRuntime {
   /** Starts (or resumes) the download. The browser cache makes resuming after a pause cheap. */
   load(onProgress?: (p: DownloadProgress) => void): Promise<WebLlmEngine> {
     this.engine ??= (async () => {
+      const report = (r: { progress: number; text: string }) => onProgress?.({ progress: r.progress, text: r.text });
+      if (this.createEngine) return (await this.createEngine(MODELS[this.size].webllm, report)) as WebLlmEngine;
       const webllm = await import('@mlc-ai/web-llm');
-      const engine = await webllm.CreateMLCEngine(MODELS[this.size].webllm, {
-        initProgressCallback: (r: { progress: number; text: string }) => onProgress?.({ progress: r.progress, text: r.text }),
-      });
+      const engine = await webllm.CreateMLCEngine(MODELS[this.size].webllm, { initProgressCallback: report });
       return engine as unknown as WebLlmEngine;
     })();
     this.engine.catch(() => (this.engine = null));
     return this.engine;
   }
 
+  /** Drop the loaded engine (the app terminates its worker to pause a download). */
+  reset() {
+    this.engine = null;
+  }
+
   async available() {
-    return WebLlmRuntime.hasWebGpu() && (await WebLlmRuntime.isCached(this.size));
+    return WebLlmRuntime.isCached(this.size);
   }
 
   async chat(messages: ChatMessage[], opts: ChatOptions = {}): Promise<ChatResult> {

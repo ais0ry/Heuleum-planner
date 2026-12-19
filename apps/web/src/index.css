@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+@import '@heuleum/ui/styles.css';
+
+@source '../../../packages/ui/src';
+
+@theme {
+  --color-accent: var(--heu-accent);
+  --color-accent-soft: var(--heu-accent-soft);
+  --color-jade: var(--heu-jade);
+  --color-jade-soft: var(--heu-jade-soft);
+  --color-jade-strong: color-mix(in oklab, var(--heu-jade) 70%, var(--heu-fg));
+  --color-fg: var(--heu-fg);
+  --color-fg-2: var(--heu-fg-2);
+  --color-fg-3: var(--heu-fg-3);
+  --color-hairline: var(--heu-hairline);
+  --color-hover: var(--heu-hover);
+  --color-ink: var(--heu-ink);
+  --color-paper: var(--heu-paper);
+  --radius-pill: 999px;
+  --font-sans: var(--heu-font);
+}
+
+/* Transparent windows (island, widgets) on desktop. */
+html.transparent,
+html.transparent body {
+  background: transparent !important;
+}
+
+.markdown :where(p, ul, ol) { margin: 0.4em 0; }
+.markdown :where(a) { color: var(--heu-accent); text-decoration: none; }
+.markdown :where(code) { background: var(--heu-hover); padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.9em; }
+.markdown :where(h1, h2, h3) { font-size: 1.05em; font-weight: 650; margin: 0.6em 0 0.2em; }

@@ -1,12 +1,12 @@
-import rrulePkg from 'rrule';
+import * as rrulePkg from 'rrule';
 import type { Task } from './model';
 import { baseFields } from './model';
 import { AFTER_COMPLETION } from './parser/recurrence-phrases';
 
-// rrule ships CJS + ESM with differing shapes; normalise.
-const { RRule } = (rrulePkg as unknown as { RRule?: typeof import('rrule').RRule }).RRule
-  ? (rrulePkg as unknown as { RRule: typeof import('rrule').RRule })
-  : (rrulePkg as unknown as { default: { RRule: typeof import('rrule').RRule } }).default;
+// rrule ships CJS + ESM with differing shapes (Node vs bundler); normalise.
+type RRuleCtor = typeof import('rrule').RRule;
+const rruleMod = rrulePkg as unknown as { RRule?: RRuleCtor; default?: { RRule: RRuleCtor } };
+const RRule = (rruleMod.RRule ?? rruleMod.default?.RRule) as RRuleCtor;
 
 /**
  * rrule.js computes in UTC. We want "every Monday at 19:00 local", so we shift local wall-clock
