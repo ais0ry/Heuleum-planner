@@ -228,7 +228,7 @@
     "blockSites": "Block distracting sites",
     "blockApps": "Block distracting apps",
     "blockWebNote": "Site and app blocking needs the desktop app.",
-    "blockPermission": "Heuleum will ask for admin permission once to edit the hosts file. It’s restored when the session ends, even after a crash.",
+    "blockPermission": "Heuleum needs admin permission to edit the hosts file — once on macOS and Linux, each session on Windows. Sites unblock when the session ends, even after a crash.",
     "sessionDone": "Session complete. Breathe out.",
     "breakDone": "Break’s over. Ready when you are.",
     "history": "Sessions today",

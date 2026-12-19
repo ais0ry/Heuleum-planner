@@ -75,7 +75,8 @@ export function useVoice(onText: (text: string) => void) {
         try {
           const samples = await toMono16k(new Blob(chunks, { type: r.mimeType }));
           const lang = i18next.language;
-          const text = isTauri ? await platform.transcribe(wav(samples), lang) : await transcribeWeb(samples, lang);
+          // Desktop prefers the native whisper.cpp binary; without it, the in-app model works everywhere.
+          const text = (isTauri ? await platform.transcribe(wav(samples), lang) : null) || (await transcribeWeb(samples, lang));
           if (text) onText(text);
           else setError(i18next.t('capture.voiceUnavailable'));
         } catch {

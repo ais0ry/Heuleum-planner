@@ -1,0 +1,34 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for every Heuleum window (they all load the same local bundle).",
+  "windows": ["main", "island", "capture", "tray", "timer", "widget-today", "widget-next", "widget-habits"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-size",
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-start-dragging",
+    "core:event:default",
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-is-registered",
+    "notification:default",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled",
+    "sql:default",
+    "sql:allow-execute",
+    "shell:allow-open",
+    "deep-link:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://caldav.icloud.com/*" },
+        { "url": "https://*.icloud.com/*" },
+        { "url": "https://*.icloud.com:443/*" }
+      ]
+    }
+  ]
+}

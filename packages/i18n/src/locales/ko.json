@@ -223,7 +223,7 @@
     "blockSites": "방해되는 사이트 차단",
     "blockApps": "방해되는 앱 차단",
     "blockWebNote": "사이트와 앱 차단은 데스크톱 앱에서 가능해요.",
-    "blockPermission": "hosts 파일을 수정하려고 관리자 권한을 한 번 요청해요. 세션이 끝나면, 비정상 종료 후에도 원래대로 복원돼요.",
+    "blockPermission": "Heuleum이 hosts 파일을 수정하려면 관리자 권한이 필요합니다. macOS와 Linux에서는 한 번, Windows에서는 세션마다 요청합니다. 세션이 끝나면 충돌 후에도 차단이 해제됩니다.",
     "sessionDone": "세션 완료. 숨을 내쉬세요.",
     "breakDone": "휴식 끝. 준비되면 시작해요.",
     "history": "오늘의 세션",

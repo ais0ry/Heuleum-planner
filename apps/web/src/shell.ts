@@ -4,11 +4,13 @@ import { i18next, resolveLanguage } from '@heuleum/i18n';
 import { format } from 'date-fns';
 import { useApp } from './state/store';
 import { bindMulToasts } from './state/actions';
-import { platform } from './platform';
+import { toast } from '@heuleum/ui';
+import { bus, platform } from './platform';
 import { focusRemaining, tickFocus } from './lib/focus';
 import { checkNotifications } from './lib/notifications';
 import { syncCalendars } from './lib/calendar';
 import { clock } from './lib/format';
+import { completeAuthDeepLink } from './lib/sync';
 
 /** Applies theme / accent / transparency / motion to <html>; works in every window. */
 export function useThemeAttributes() {
@@ -92,6 +94,19 @@ export function useShellEffects() {
     const i = setInterval(() => void syncCalendars().catch(() => {}), 10 * 60_000);
     return () => clearInterval(i);
   }, [calendars]);
+
+  // Desktop: sign-in links (heuleum://auth?code=…) and the focus app reminder.
+  useEffect(() => {
+    const offLink = bus.on('deep-link', (url) => void completeAuthDeepLink(String(url)).catch(() => {}));
+    const offApp = bus.on('focus-blocked-app', (p) => {
+      const { task } = p as { task: string };
+      toast({ tone: 'mul', message: i18next.t('focus.overlay', { task }) });
+    });
+    return () => {
+      offLink();
+      offApp();
+    };
+  }, []);
 
   // Mul activity toasts (autopilot changes made from anywhere).
   useEffect(() => {

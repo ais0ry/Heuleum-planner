@@ -53,3 +53,31 @@ Choices made where the brief was open. Rule of thumb: faster to use, calmer to l
 - **Morning ritual opens itself once.** On the first launch of the day between the morning-plan
   time and noon (the weekly review on the chosen weekday). Evening and weekly reviews otherwise
   come from a notification or the command palette, so nothing pops up uninvited later in the day.
+- **Hosts-file blocking with a narrow helper.** On macOS and Linux the first block installs a
+  root-owned `/usr/local/libexec/heuleum-hosts` and a sudoers rule letting only this user run only
+  that file without a password: one admin prompt, ever. The helper accepts only validated domain
+  names and only writes `0.0.0.0`/`::` lines inside its own marker block, so the worst a misuse can
+  do is block a site. On Windows, every block and unblock is an elevated step (a UAC prompt). A
+  background service would remove that prompt, but it is a much larger trusted surface for a
+  first release. A marker file lifts a block that a crash left behind.
+- **Blocked apps are nudged, not killed.** While focusing, a watcher checks running processes. If a
+  blocked app is open, Heuleum comes forward with a short reminder at most once a minute.
+  Closing someone's apps by force isn't "calm".
+- **llama.cpp and models are downloaded, not bundled.** Bundling `llama-server` as a sidecar would
+  add hundreds of MB to every installer, including for people who never turn Mul on. The app
+  downloads the official llama.cpp release for the platform and the Qwen2.5 GGUF from Hugging Face
+  on demand, resumably, and checks both against the SHA-256 the source publishes (GitHub asset
+  digest, Hugging Face LFS hash). The server listens on 127.0.0.1 only. Ollama is used instead if
+  it's already running. The 7B Q4_K_M file is assumed to be published in two parts. That could not
+  be checked from the build sandbox, so it should be confirmed on first real download.
+- **Native voice is optional.** If `whisper-cli` and `ggml-base.bin` are placed in the app-data
+  `whisper/` folder, they're used. Otherwise desktop uses the same in-app Whisper as the web
+  version, so voice always works offline once cached.
+- **Closing the main window hides it.** Heuleum lives in the tray; Quit is in the tray menu. Quit
+  lifts any site block and stops the model server.
+- **Updater is opt-in at build time.** `tauri-plugin-updater` needs a signing key that must never
+  be committed. It is behind the `updater` Cargo feature, enabled in release CI when the key is set
+  as a secret.
+- **Secondary windows are created lazily.** Only the main window exists at launch. Island,
+  capture, tray, timer and widgets are built the first time they're shown, which keeps launch
+  memory low.
