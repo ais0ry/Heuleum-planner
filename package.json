@@ -1,0 +1,37 @@
+{
+  "name": "heuleum",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Heuleum Planner — Let your day flow.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @heuleum/web dev",
+    "build": "pnpm -r --filter ./packages/** run build && pnpm --filter @heuleum/web build",
+    "build:web": "pnpm --filter @heuleum/web build",
+    "desktop:dev": "pnpm --filter @heuleum/desktop tauri dev",
+    "desktop:build": "pnpm --filter @heuleum/desktop tauri build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @heuleum/web e2e",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}
