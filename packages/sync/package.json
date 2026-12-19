@@ -1,0 +1,21 @@
+{
+  "name": "@heuleum/sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "@heuleum/core": "workspace:*",
+    "@heuleum/storage": "workspace:*",
+    "@supabase/supabase-js": "^2.120.1",
+    "libsodium-wrappers-sumo": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/libsodium-wrappers-sumo": "^0.8.2"
+  }
+}
